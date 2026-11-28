@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg-0: #030914;
@@ -45,10 +46,28 @@
 
     .app-shell { position: relative; z-index: 1; width: 100%; max-width: 680px; margin: 0 auto; }
 
+    /* AUTH OVERLAY */
+    .auth-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: radial-gradient(circle at top, #0d274d 0%, #030914 70%);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .auth-overlay.open { display: flex; }
+    .auth-card {
+      width: 100%; max-width: 400px; background: var(--glass-strong);
+      border: 1px solid var(--glass-border-strong); border-radius: 20px;
+      padding: 24px 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .auth-error {
+      font-size: 12px; color: #fda4af; background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.4); padding: 8px 10px; border-radius: 9px; display: none;
+    }
+
     /* HEADER */
     .topbar {
       position: sticky; top: 0; z-index: 40; display: flex; align-items: center;
-      justify-content: space-between; gap: 12px; padding: 12px 16px;
+      justify-content: space-between; gap: 10px; padding: 12px 14px;
       background: rgba(4, 12, 26, 0.94); border-bottom: 1px solid var(--glass-border);
     }
 
@@ -64,11 +83,24 @@
       -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.1; white-space: nowrap;
     }
     .brand-sub { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-dim); margin-top: 2px; }
-    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; }
+
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 700; border: 1px solid var(--glass-border);
+      background: rgba(15, 35, 66, 0.8); color: var(--text-dim); cursor: pointer;
+    }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--slate); }
+    .sync-pill.ok .sync-dot { background: var(--emerald); box-shadow: 0 0 6px var(--emerald); }
+    .sync-pill.ok { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
+    .sync-pill.syncing .sync-dot { background: var(--amber); }
+    .sync-pill.syncing { color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
+    .sync-pill.err .sync-dot { background: var(--rose); }
+    .sync-pill.err { color: #fda4af; border-color: rgba(244, 63, 94, 0.45); }
 
     .btn-dev {
       font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
-      padding: 7px 11px; border-radius: 10px; border: 1px solid var(--glass-border);
+      padding: 7px 10px; border-radius: 10px; border: 1px solid var(--glass-border);
       background: rgba(15, 35, 66, 0.8); color: var(--text-dim); cursor: pointer;
     }
     .btn-dev.active { background: rgba(245, 158, 11, 0.2); border-color: var(--amber); color: #fcd34d; }
@@ -264,121 +296,45 @@
       border-radius: 99px; background: var(--cyan-bright); color: #030914; font-size: 9.5px; font-weight: 800; display: grid; place-items: center;
     }
 
-    /* ============================================================
-       RECURSIVE HIERARCHICAL SUB-SUBTOPICS TREE
-       ============================================================ */
+    /* RECURSIVE HIERARCHICAL TREE */
     .tree-root {
-      margin-top: 9px;
-      margin-left: 11px;
-      padding-left: 14px;
+      margin-top: 9px; margin-left: 11px; padding-left: 14px;
       border-left: 1.5px solid rgba(56, 189, 248, 0.22);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      display: flex; flex-direction: column; gap: 6px;
     }
-
     .tree-children {
-      margin-top: 6px;
-      margin-left: 8px;
-      padding-left: 14px;
+      margin-top: 6px; margin-left: 8px; padding-left: 14px;
       border-left: 1.5px solid rgba(56, 189, 248, 0.18);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      display: flex; flex-direction: column; gap: 6px;
     }
-
-    .tree-node {
-      position: relative;
-    }
-
+    .tree-node { position: relative; }
     .tree-row {
-      position: relative;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 4px 6px;
-      border-radius: 8px;
-      transition: background-color 0.15s;
+      position: relative; display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 8px; padding: 4px 6px; border-radius: 8px; transition: background-color 0.15s;
     }
-    .tree-row:hover {
-      background: rgba(56, 189, 248, 0.06);
-    }
-
-    /* Subtle horizontal connector tick from vertical guide line */
+    .tree-row:hover { background: rgba(56, 189, 248, 0.06); }
     .tree-row::before {
-      content: "";
-      position: absolute;
-      left: -14px;
-      top: 13px;
-      width: 11px;
-      height: 1.5px;
+      content: ""; position: absolute; left: -14px; top: 13px; width: 11px; height: 1.5px;
       background: rgba(56, 189, 248, 0.22);
     }
-    .tree-node.done > .tree-row::before {
-      background: rgba(0, 229, 255, 0.55);
-    }
-
-    .tree-row-left {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      min-width: 0;
-      cursor: pointer;
-      flex: 1;
-    }
-
+    .tree-node.done > .tree-row::before { background: rgba(0, 229, 255, 0.55); }
+    .tree-row-left { display: flex; align-items: flex-start; gap: 8px; min-width: 0; cursor: pointer; flex: 1; }
     .mini-chk {
-      width: 16px;
-      height: 16px;
-      border-radius: 5px;
-      border: 1.5px solid rgba(56, 189, 248, 0.42);
-      background: rgba(4, 12, 26, 0.85);
-      color: transparent;
-      font-size: 10px;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      margin-top: 2px;
+      width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid rgba(56, 189, 248, 0.42);
+      background: rgba(4, 12, 26, 0.85); color: transparent; font-size: 10px; font-weight: 800;
+      display: grid; place-items: center; flex-shrink: 0; margin-top: 2px;
     }
     .tree-node.done > .tree-row .mini-chk {
-      background: linear-gradient(135deg, var(--cyan), var(--blue));
-      border-color: var(--cyan-bright);
-      color: #030914;
+      background: linear-gradient(135deg, var(--cyan), var(--blue)); border-color: var(--cyan-bright); color: #030914;
     }
-
-    .tree-text {
-      font-size: 12.5px;
-      line-height: 1.35;
-      color: var(--text-dim);
-      word-break: break-word;
-    }
-    .tree-node.done > .tree-row .tree-text {
-      color: #e0f2fe;
-    }
-
-    .tree-dev-btns {
-      display: none;
-      align-items: center;
-      gap: 3px;
-      flex-shrink: 0;
-    }
-    body.dev-mode .tree-dev-btns {
-      display: inline-flex;
-    }
+    .tree-text { font-size: 12.5px; line-height: 1.35; color: var(--text-dim); word-break: break-word; }
+    .tree-node.done > .tree-row .tree-text { color: #e0f2fe; }
+    .tree-dev-btns { display: none; align-items: center; gap: 3px; flex-shrink: 0; }
+    body.dev-mode .tree-dev-btns { display: inline-flex; }
     .tree-act-btn {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      border: 1px solid rgba(56, 189, 248, 0.26);
-      background: rgba(12, 30, 58, 0.9);
-      color: var(--text);
-      font-size: 11px;
-      font-weight: 700;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
+      width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.26);
+      background: rgba(12, 30, 58, 0.9); color: var(--text); font-size: 11px; font-weight: 700;
+      display: grid; place-items: center; cursor: pointer;
     }
     .tree-act-btn.add { border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; background: rgba(245, 158, 11, 0.14); }
     .tree-act-btn.del { border-color: rgba(244, 63, 94, 0.4); color: #fda4af; background: rgba(244, 63, 94, 0.14); }
@@ -527,7 +483,7 @@
       }
       .sidebar-nav { display: flex; flex-direction: column; gap: 6px; margin-top: 22px; }
       .sidebar .nav-btn { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 11px 13px; font-size: 13px; border-radius: 12px; }
-      .sidebar-footer { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid var(--glass-border); }
+      .sidebar-footer { display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid var(--glass-border); }
 
       .main-content { padding: 22px 26px 36px; max-width: 1380px; width: 100%; margin: 0 auto; }
       .disc-grid, .exams-grid, .two-col-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
@@ -536,6 +492,39 @@
   </style>
 </head>
 <body>
+  <!-- LOGIN OVERLAY (SUPABASE) -->
+  <div class="auth-overlay" id="authOverlay">
+    <form class="auth-card" onsubmit="handleLogin(event)">
+      <div class="brand" style="justify-content:center; margin-bottom:4px;">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9.5" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="2 2"/>
+            <path d="M12 3.5V19.5M8.5 7.5H15.5M6.5 14C6.5 17.5 9 19.5 12 19.5C15 19.5 17.5 17.5 17.5 14" stroke="#00e5ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="5.2" r="1.5" fill="#00e5ff"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Missão EFOMM</div>
+          <div class="brand-sub">Sincronização na Nuvem</div>
+        </div>
+      </div>
+
+      <div class="auth-error" id="authError"></div>
+
+      <div class="form-group">
+        <label>E-mail</label>
+        <input class="input" type="email" id="authEmail" required placeholder="seu-email@exemplo.com" autocomplete="email" />
+      </div>
+      <div class="form-group">
+        <label>Senha</label>
+        <input class="input" type="password" id="authPass" required placeholder="••••••••" autocomplete="current-password" />
+      </div>
+
+      <button class="btn btn-primary" type="submit" id="authSubmitBtn" style="padding:11px;">Entrar na Plataforma</button>
+      <button class="btn btn-sm" type="button" onclick="continueOffline()" style="background:transparent; border-color:transparent; color:var(--text-dim);">Usar apenas offline neste aparelho</button>
+    </form>
+  </div>
+
   <div class="app-shell">
     <!-- SIDEBAR -->
     <aside class="sidebar">
@@ -557,10 +546,10 @@
       </div>
 
       <div class="sidebar-footer">
+        <button class="sync-pill" id="syncPillSide" onclick="openCloudMenu()" style="justify-content:center;">
+          <span class="sync-dot"></span><span class="sync-txt">Conectando...</span>
+        </button>
         <button class="btn-dev" id="btnDevSide" onclick="toggleDevMode()">MODO DEV: OFF</button>
-        <div style="font-size: 11px; color: var(--text-dim); line-height: 1.4;">
-          100% offline • Modo Turbo.
-        </div>
       </div>
     </aside>
 
@@ -581,6 +570,9 @@
           </div>
         </div>
         <div class="topbar-actions">
+          <button class="sync-pill" id="syncPillTop" onclick="openCloudMenu()">
+            <span class="sync-dot"></span><span class="sync-txt">Nuvem</span>
+          </button>
           <button class="btn-dev" id="btnDevTop" onclick="toggleDevMode()">DEV</button>
         </div>
       </header>
@@ -591,7 +583,7 @@
           <div id="passadicoContent"></div>
         </section>
 
-        <!-- TAB 2: ASSUNTOS (ÚNICO LOCAL COM SELETOR DE SEMESTRE) -->
+        <!-- TAB 2: ASSUNTOS -->
         <section id="tab-arvore" class="tab-view">
           <div class="pill-row" id="semesterPills" style="margin-bottom: 12px;"></div>
 
@@ -666,7 +658,157 @@
 
   <script>
     /* ============================================================
-       INDEXEDDB HELPER (OFFLINE PDFs + MEMORY-LEAK FIX)
+       SUPABASE CLOUD CONFIG
+       ============================================================ */
+    const SUPABASE_URL = 'https://opedrvwctbkbzfexpsnh.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_yHk6rVGp3s7WDvHdpSuWTA_YFgKRbdT';
+    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+    let currentUser = null;
+    let cloudPushTimer = null;
+
+    function setSyncStatus(status, label) {
+      ['syncPillTop', 'syncPillSide'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = 'sync-pill ' + (status || '');
+        const txt = el.querySelector('.sync-txt');
+        if (txt) txt.textContent = label;
+      });
+    }
+
+    async function initCloudAuth() {
+      if (!sb) { setSyncStatus('err', 'Offline'); return; }
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        if (session && session.user) {
+          currentUser = session.user;
+          await pullFromCloud();
+        } else {
+          setSyncStatus('', 'Entrar');
+          document.getElementById('authOverlay').classList.add('open');
+        }
+      } catch {
+        setSyncStatus('err', 'Offline');
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      if (!sb) return;
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPass').value;
+      const errEl = document.getElementById('authError');
+      const btn = document.getElementById('authSubmitBtn');
+      errEl.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Entrando...';
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      btn.disabled = false;
+      btn.textContent = 'Entrar na Plataforma';
+
+      if (error) {
+        errEl.textContent = 'E-mail ou senha incorretos.';
+        errEl.style.display = 'block';
+        return;
+      }
+      currentUser = data.user;
+      document.getElementById('authOverlay').classList.remove('open');
+      await pullFromCloud();
+    }
+
+    function continueOffline() {
+      document.getElementById('authOverlay').classList.remove('open');
+      setSyncStatus('', 'Offline');
+    }
+
+    async function pullFromCloud() {
+      if (!sb || !currentUser) return;
+      setSyncStatus('syncing', 'Sincronizando...');
+      try {
+        const { data, error } = await sb
+          .from('user_state')
+          .select('data')
+          .eq('user_id', currentUser.id)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (data && data.data) {
+          const parsed = data.data;
+          migrateAllTrees(parsed);
+          state = parsed;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          switchTab(state.activeTab || 'passadico');
+          setSyncStatus('ok', 'Nuvem OK');
+        } else {
+          // Primeira vez na nuvem: envia o estado atual do aparelho
+          await pushToCloudNow();
+        }
+      } catch (err) {
+        console.error(err);
+        setSyncStatus('err', 'Erro Nuvem');
+      }
+    }
+
+    async function pushToCloudNow() {
+      if (!sb || !currentUser) return;
+      setSyncStatus('syncing', 'Salvando...');
+      try {
+        const { error } = await sb
+          .from('user_state')
+          .upsert({
+            user_id: currentUser.id,
+            data: state,
+            updated_at: new Date().toISOString()
+          });
+        if (error) throw error;
+        setSyncStatus('ok', 'Nuvem OK');
+      } catch (err) {
+        console.error(err);
+        setSyncStatus('err', 'Offline');
+      }
+    }
+
+    function scheduleCloudPush() {
+      if (!sb || !currentUser) return;
+      if (cloudPushTimer) clearTimeout(cloudPushTimer);
+      cloudPushTimer = setTimeout(() => pushToCloudNow(), 900);
+    }
+
+    function openCloudMenu() {
+      if (!currentUser) {
+        document.getElementById('authOverlay').classList.add('open');
+        return;
+      }
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">Nuvem (Supabase)</div>
+          <button class="btn btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <div style="font-size:12.5px; color:var(--text-dim); line-height:1.5;">
+          Conectado como <b style="color:#fff;">${escapeHtml(currentUser.email)}</b>.<br/>
+          Seus checks, notas, cronograma, agenda e PDFs sincronizam automaticamente entre celular, tablet e PC.
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn btn-primary btn-sm" onclick="closeModal(); pullFromCloud();">↓ Baixar da Nuvem</button>
+          <button class="btn btn-sm" onclick="closeModal(); pushToCloudNow();">↑ Enviar para Nuvem</button>
+          <button class="btn btn-danger btn-sm" onclick="handleLogout()">Sair da Conta</button>
+        </div>
+      `);
+    }
+
+    async function handleLogout() {
+      if (sb) await sb.auth.signOut();
+      currentUser = null;
+      closeModal();
+      setSyncStatus('', 'Entrar');
+      document.getElementById('authOverlay').classList.add('open');
+    }
+
+    /* ============================================================
+       INDEXEDDB + SUPABASE STORAGE (PDFs OFFLINE + NUVEM)
        ============================================================ */
     const DB_NAME = 'MissaoEFOMM_DB';
     const DB_STORE = 'pdfs';
@@ -684,16 +826,35 @@
       });
     }
 
-    async function savePdfToDB(file) {
+    async function putPdfLocal(record) {
       const db = await openDB();
-      const id = 'pdf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-      const buffer = await file.arrayBuffer();
       return new Promise((resolve, reject) => {
         const tx = db.transaction(DB_STORE, 'readwrite');
-        tx.objectStore(DB_STORE).put({ id, name: file.name, size: file.size, type: file.type || 'application/pdf', data: buffer });
-        tx.oncomplete = () => resolve({ id, name: file.name, size: file.size });
+        tx.objectStore(DB_STORE).put(record);
+        tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error);
       });
+    }
+
+    async function savePdfToDB(file) {
+      const id = 'pdf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      const buffer = await file.arrayBuffer();
+      await putPdfLocal({ id, name: file.name, size: file.size, type: file.type || 'application/pdf', data: buffer });
+
+      let cloudPath = null;
+      if (sb && currentUser) {
+        setSyncStatus('syncing', 'Subindo PDF...');
+        const path = `${currentUser.id}/${id}.pdf`;
+        const { error } = await sb.storage.from('pdfs').upload(path, file, { contentType: 'application/pdf', upsert: true });
+        if (!error) {
+          cloudPath = path;
+          setSyncStatus('ok', 'Nuvem OK');
+        } else {
+          console.error('Erro upload PDF:', error);
+          setSyncStatus('err', 'PDF só local');
+        }
+      }
+      return { id, name: file.name, size: file.size, cloudPath };
     }
 
     async function getPdfFromDB(id) {
@@ -708,16 +869,35 @@
 
     async function deletePdfFromDB(id) {
       const db = await openDB();
-      return new Promise((resolve) => {
+      await new Promise((resolve) => {
         const tx = db.transaction(DB_STORE, 'readwrite');
         tx.objectStore(DB_STORE).delete(id);
         tx.oncomplete = () => resolve();
       });
+      if (sb && currentUser) {
+        await sb.storage.from('pdfs').remove([`${currentUser.id}/${id}.pdf`]);
+      }
     }
 
-    async function openPdfViewer(id) {
-      const rec = await getPdfFromDB(id);
+    async function openPdfViewer(id, fallbackName) {
+      let rec = await getPdfFromDB(id);
+      if (!rec && sb && currentUser) {
+        openModal(`<div class="empty-state">Baixando PDF da nuvem...</div>`);
+        const path = `${currentUser.id}/${id}.pdf`;
+        const { data, error } = await sb.storage.from('pdfs').download(path);
+        if (error || !data) {
+          openModal(`
+            <div class="modal-head"><div class="modal-title">PDF indisponível</div><button class="btn btn-sm" onclick="closeModal()">Fechar</button></div>
+            <div style="font-size:12.5px; color:var(--text-dim);">Não foi possível encontrar este arquivo na nuvem ou no aparelho.</div>
+          `);
+          return;
+        }
+        const buffer = await data.arrayBuffer();
+        rec = { id, name: fallbackName || (id + '.pdf'), size: buffer.byteLength, type: 'application/pdf', data: buffer };
+        await putPdfLocal(rec);
+      }
       if (!rec) return;
+
       if (activePdfUrl) { URL.revokeObjectURL(activePdfUrl); activePdfUrl = null; }
       const blob = new Blob([rec.data], { type: 'application/pdf' });
       activePdfUrl = URL.createObjectURL(blob);
@@ -735,7 +915,7 @@
     }
 
     /* ============================================================
-       RECURSIVE TREE HELPERS (SUB-SUBTOPICS & UNLIMITED DEPTH)
+       RECURSIVE TREE HELPERS
        ============================================================ */
     function normalizeTreeNodes(nodes) {
       if (!Array.isArray(nodes)) return [];
@@ -781,10 +961,7 @@
 
     function removeTreeNode(nodes, targetId) {
       for (let i = 0; i < nodes.length; i++) {
-        if (nodes[i].id === targetId) {
-          nodes.splice(i, 1);
-          return true;
-        }
+        if (nodes[i].id === targetId) { nodes.splice(i, 1); return true; }
         if (nodes[i].children && nodes[i].children.length) {
           if (removeTreeNode(nodes[i].children, targetId)) return true;
         }
@@ -803,13 +980,9 @@
 
     function buildSub(id, title, items) {
       return {
-        id,
-        title,
-        done: false,
+        id, title, done: false,
         chips: (items || []).map((c, i) => ({ id: id + '_c' + i, text: c, done: false, children: [] })),
-        links: '',
-        pdfs: [],
-        note: ''
+        links: '', pdfs: [], note: ''
       };
     }
 
@@ -1182,8 +1355,15 @@
 
     function saveState(immediate = false) {
       if (saveTimer) clearTimeout(saveTimer);
-      if (immediate) { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); return; }
-      saveTimer = setTimeout(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }, 250);
+      if (immediate) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        pushToCloudNow();
+        return;
+      }
+      saveTimer = setTimeout(() => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        scheduleCloudPush();
+      }, 250);
     }
 
     function escapeHtml(str) {
@@ -1330,7 +1510,7 @@
     }
 
     /* ============================================================
-       TAB 2: ASSUNTOS (RECURSIVE HIERARCHICAL TREE)
+       TAB 2: ASSUNTOS
        ============================================================ */
     function countSubtopics(disc) {
       let total = 0, done = 0;
@@ -1601,14 +1781,14 @@
               </div>
 
               <div>
-                <div class="bizu-label">PDFs Anexados (Offline)</div>
+                <div class="bizu-label">PDFs Anexados (Nuvem + Offline)</div>
                 <input type="file" accept="application/pdf" multiple id="pdfin_${sub.id}" style="display:none" onchange="uploadSubPdfs(event,'${escapeHtml(discCode)}','${topicId}','${sub.id}')" />
                 <button class="btn btn-sm" onclick="document.getElementById('pdfin_${sub.id}').click()">+ Anexar PDF(s)</button>
                 ${pdfs.length ? `
                   <div class="pdf-cards">
                     ${pdfs.map(p => `
                       <div class="attachment-item">
-                        <button class="attachment-link-btn" onclick="openPdfViewer('${p.id}')">📄 ${escapeHtml(p.name)}</button>
+                        <button class="attachment-link-btn" onclick="openPdfViewer('${p.id}','${escapeHtml(p.name)}')">📄 ${escapeHtml(p.name)}</button>
                         <button class="btn btn-sm btn-danger" style="padding:2px 7px;" onclick="removeSubPdf('${escapeHtml(discCode)}','${topicId}','${sub.id}','${p.id}')">✕</button>
                       </div>
                     `).join('')}
@@ -1753,9 +1933,7 @@
 
       const wasSubDone = sub.done;
       target.done = !target.done;
-      if (target.children && target.children.length) {
-        setSubtreeDone(target.children, target.done);
-      }
+      if (target.children && target.children.length) setSubtreeDone(target.children, target.done);
       syncTreeDoneUpward(sub.chips || []);
       sub.done = sub.chips.length > 0 && sub.chips.every(c => c.done);
 
@@ -1822,9 +2000,7 @@
         lines.forEach((txt, i) => {
           targetArr.push({
             id: 'n_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
-            text: txt,
-            done: false,
-            children: []
+            text: txt, done: false, children: []
           });
         });
         syncTreeDoneUpward(sub.chips);
@@ -1975,13 +2151,13 @@
             <div class="exam-slots">
               <div class="slot-box">
                 <div class="slot-title">1. Enunciado (Em branco)</div>
-                ${ex.stmtPdf ? `<button class="attachment-link-btn" onclick="openPdfViewer('${ex.stmtPdf.id}')">📄 ${escapeHtml(ex.stmtPdf.name)}</button>` : ''}
+                ${ex.stmtPdf ? `<button class="attachment-link-btn" onclick="openPdfViewer('${ex.stmtPdf.id}','${escapeHtml(ex.stmtPdf.name)}')">📄 ${escapeHtml(ex.stmtPdf.name)}</button>` : ''}
                 ${ex.stmtLink ? `<a href="${escapeHtml(/^https?:\/\//i.test(ex.stmtLink)?ex.stmtLink:'https://'+ex.stmtLink)}" target="_blank" rel="noopener" style="color:var(--cyan-bright); font-size:12px; font-weight:600; text-decoration:none;">↗ Abrir link</a>` : ''}
                 ${!ex.stmtPdf && !ex.stmtLink ? `<span style="font-size:11.5px; color:var(--text-dim);">Sem arquivo</span>` : ''}
               </div>
               <div class="slot-box">
                 <div class="slot-title">2. Gabarito / Resolução</div>
-                ${ex.solPdf ? `<button class="attachment-link-btn" onclick="openPdfViewer('${ex.solPdf.id}')">✅ ${escapeHtml(ex.solPdf.name)}</button>` : ''}
+                ${ex.solPdf ? `<button class="attachment-link-btn" onclick="openPdfViewer('${ex.solPdf.id}','${escapeHtml(ex.solPdf.name)}')">✅ ${escapeHtml(ex.solPdf.name)}</button>` : ''}
                 ${ex.solLink ? `<a href="${escapeHtml(/^https?:\/\//i.test(ex.solLink)?ex.solLink:'https://'+ex.solLink)}" target="_blank" rel="noopener" style="color:var(--emerald); font-size:12px; font-weight:600; text-decoration:none;">↗ Abrir gabarito</a>` : ''}
                 ${!ex.solPdf && !ex.solLink ? `<span style="font-size:11.5px; color:var(--text-dim);">Sem gabarito</span>` : ''}
               </div>
@@ -2216,11 +2392,7 @@
       return g;
     }
 
-    function toggleRulesBox() {
-      state.rulesExpanded = !state.rulesExpanded;
-      saveState();
-      renderNotasRulesBox();
-    }
+    function toggleRulesBox() { state.rulesExpanded = !state.rulesExpanded; saveState(); renderNotasRulesBox(); }
 
     function renderNotasRulesBox() {
       const box = document.getElementById('notasRulesBox');
@@ -2248,7 +2420,7 @@
           <button class="btn btn-sm" onclick="closeModal()">✕</button>
         </div>
         <div class="form-group">
-          <label>Texto explicativo (salvo localmente para consulta)</label>
+          <label>Texto explicativo (salvo na nuvem para consulta)</label>
           <textarea class="textarea" id="mRulesText" style="min-height:180px;">${escapeHtml(state.gradeRulesText || DEFAULT_GRADE_RULES)}</textarea>
         </div>
         <div style="display:flex; justify-content:space-between; gap:8px;">
@@ -2374,7 +2546,7 @@
               ${pdfs.map(p => `
                 <span class="grade-pdf-pill">
                   <span class="badge" style="padding:1px 6px; font-size:9.5px;">${escapeHtml(p.label)}</span>
-                  <button class="attachment-link-btn" style="max-width:120px;" onclick="openPdfViewer('${p.id}')">📄 ${escapeHtml(p.name)}</button>
+                  <button class="attachment-link-btn" style="max-width:120px;" onclick="openPdfViewer('${p.id}','${escapeHtml(p.name)}')">📄 ${escapeHtml(p.name)}</button>
                   <button style="background:none; border:none; color:#fda4af; cursor:pointer; font-size:11px;" onclick="removeGradePdf('${escapeHtml(d.code)}','${p.id}')">✕</button>
                 </span>
               `).join('')}
@@ -2528,7 +2700,7 @@
     }
 
     /* ============================================================
-       TAB 5: AGENDA (CRONOGRAMA + CALENDÁRIO TÁTICO)
+       TAB 5: AGENDA
        ============================================================ */
     const TT_START_HOUR = 7;
     const TT_END_HOUR = 19;
@@ -2762,7 +2934,7 @@
     }
 
     /* ============================================================
-       MODO DEV — FULL CRUD + BACKUP WARNING
+       MODO DEV — FULL CRUD + BACKUP
        ============================================================ */
     function openDisciplineModal(editCode) {
       const sem = getCurrentSem();
@@ -2891,7 +3063,7 @@
           <button class="btn btn-sm" onclick="closeModal()">✕</button>
         </div>
         <div style="font-size:12.5px; color:#fef3c7; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.35); padding:10px 12px; border-radius:10px; line-height:1.45;">
-          <b>Aviso importante:</b> O arquivo JSON salva toda a sua grade, checks, notas, cronograma, links e anotações. Os <b>arquivos PDF</b> anexados ficam salvos localmente no navegador (IndexedDB) e <b>não vão dentro do JSON</b>.
+          O arquivo JSON salva toda a sua grade, checks, notas, cronograma, links e anotações como cópia extra de segurança.
         </div>
         <div style="display:flex; justify-content:flex-end; gap:8px;">
           <button class="btn" onclick="closeModal()">Cancelar</button>
@@ -2953,6 +3125,7 @@
 
     renderNavs();
     switchTab(state.activeTab || 'passadico');
+    initCloudAuth();
   </script>
 </body>
 </html>
