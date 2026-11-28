@@ -264,15 +264,124 @@
       border-radius: 99px; background: var(--cyan-bright); color: #030914; font-size: 9.5px; font-weight: 800; display: grid; place-items: center;
     }
 
-    .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; padding-left: 32px; }
-    .sub-chip {
-      display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px;
-      font-size: 11.5px; background: rgba(148, 163, 184, 0.1); border: 1px solid rgba(148, 163, 184, 0.22);
-      color: var(--text-dim); cursor: pointer;
+    /* ============================================================
+       RECURSIVE HIERARCHICAL SUB-SUBTOPICS TREE
+       ============================================================ */
+    .tree-root {
+      margin-top: 9px;
+      margin-left: 11px;
+      padding-left: 14px;
+      border-left: 1.5px solid rgba(56, 189, 248, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-    .sub-chip::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--slate); }
-    .sub-chip.done { background: rgba(0, 229, 255, 0.16); border-color: rgba(0, 229, 255, 0.48); color: #e0f2fe; }
-    .sub-chip.done::before { background: var(--cyan-bright); }
+
+    .tree-children {
+      margin-top: 6px;
+      margin-left: 8px;
+      padding-left: 14px;
+      border-left: 1.5px solid rgba(56, 189, 248, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tree-node {
+      position: relative;
+    }
+
+    .tree-row {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      transition: background-color 0.15s;
+    }
+    .tree-row:hover {
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    /* Subtle horizontal connector tick from vertical guide line */
+    .tree-row::before {
+      content: "";
+      position: absolute;
+      left: -14px;
+      top: 13px;
+      width: 11px;
+      height: 1.5px;
+      background: rgba(56, 189, 248, 0.22);
+    }
+    .tree-node.done > .tree-row::before {
+      background: rgba(0, 229, 255, 0.55);
+    }
+
+    .tree-row-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .mini-chk {
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      border: 1.5px solid rgba(56, 189, 248, 0.42);
+      background: rgba(4, 12, 26, 0.85);
+      color: transparent;
+      font-size: 10px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .tree-node.done > .tree-row .mini-chk {
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      border-color: var(--cyan-bright);
+      color: #030914;
+    }
+
+    .tree-text {
+      font-size: 12.5px;
+      line-height: 1.35;
+      color: var(--text-dim);
+      word-break: break-word;
+    }
+    .tree-node.done > .tree-row .tree-text {
+      color: #e0f2fe;
+    }
+
+    .tree-dev-btns {
+      display: none;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    body.dev-mode .tree-dev-btns {
+      display: inline-flex;
+    }
+    .tree-act-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      background: rgba(12, 30, 58, 0.9);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .tree-act-btn.add { border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; background: rgba(245, 158, 11, 0.14); }
+    .tree-act-btn.del { border-color: rgba(244, 63, 94, 0.4); color: #fda4af; background: rgba(244, 63, 94, 0.14); }
 
     /* BIZU DRAWER & ATTACHMENTS */
     .bizu-drawer {
@@ -317,56 +426,17 @@
     .st-btn.active.st-refazer { background: rgba(245, 158, 11, 0.22); color: #fcd34d; border-color: var(--amber); }
     .st-btn.active.st-dominada { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border-color: var(--emerald); }
 
-    /* NOTAS (DYNAMIC ASSESSMENTS + RULES BOX) */
-    .rules-card {
-      margin-bottom: 14px;
-      border-color: rgba(56, 189, 248, 0.32);
-      background: rgba(8, 22, 46, 0.9);
-    }
-    .rules-body {
-      font-size: 12.5px;
-      color: #cbd5e1;
-      line-height: 1.55;
-      white-space: pre-wrap;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(56, 189, 248, 0.14);
-    }
-    .grade-items-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .grade-item-box {
-      flex: 1 1 78px;
-      max-width: 115px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .grade-item-lbl {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--text-dim);
-      display: flex;
-      justify-content: space-between;
-    }
-    .grade-item-box input {
-      padding: 6px 8px;
-      font-size: 12.5px;
-      text-align: center;
-    }
+    /* NOTAS */
+    .rules-card { margin-bottom: 14px; border-color: rgba(56, 189, 248, 0.32); background: rgba(8, 22, 46, 0.9); }
+    .rules-body { font-size: 12.5px; color: #cbd5e1; line-height: 1.55; white-space: pre-wrap; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(56, 189, 248, 0.14); }
+    .grade-items-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .grade-item-box { flex: 1 1 78px; max-width: 115px; display: flex; flex-direction: column; gap: 4px; }
+    .grade-item-lbl { font-size: 10.5px; font-weight: 700; color: var(--text-dim); display: flex; justify-content: space-between; }
+    .grade-item-box input { padding: 6px 8px; font-size: 12.5px; text-align: center; }
     .pf-box {
-      margin-top: 10px;
-      padding: 9px 10px;
-      border-radius: 10px;
-      background: rgba(245, 158, 11, 0.1);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      margin-top: 10px; padding: 9px 10px; border-radius: 10px;
+      background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .grade-pdfs-wrap {
       display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-top: 10px;
@@ -665,6 +735,85 @@
     }
 
     /* ============================================================
+       RECURSIVE TREE HELPERS (SUB-SUBTOPICS & UNLIMITED DEPTH)
+       ============================================================ */
+    function normalizeTreeNodes(nodes) {
+      if (!Array.isArray(nodes)) return [];
+      return nodes.map((n, idx) => ({
+        id: n.id || ('n_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5)),
+        text: String(n.text || ''),
+        done: !!n.done,
+        children: normalizeTreeNodes(n.children || [])
+      }));
+    }
+
+    function countTreeNodes(nodes) {
+      let total = 0, done = 0;
+      (nodes || []).forEach(n => {
+        total++;
+        if (n.done) done++;
+        if (n.children && n.children.length) {
+          const sub = countTreeNodes(n.children);
+          total += sub.total;
+          done += sub.done;
+        }
+      });
+      return { total, done };
+    }
+
+    function setSubtreeDone(nodes, val) {
+      (nodes || []).forEach(n => {
+        n.done = val;
+        if (n.children && n.children.length) setSubtreeDone(n.children, val);
+      });
+    }
+
+    function findTreeNode(nodes, targetId) {
+      for (const n of (nodes || [])) {
+        if (n.id === targetId) return n;
+        if (n.children && n.children.length) {
+          const found = findTreeNode(n.children, targetId);
+          if (found) return found;
+        }
+      }
+      return null;
+    }
+
+    function removeTreeNode(nodes, targetId) {
+      for (let i = 0; i < nodes.length; i++) {
+        if (nodes[i].id === targetId) {
+          nodes.splice(i, 1);
+          return true;
+        }
+        if (nodes[i].children && nodes[i].children.length) {
+          if (removeTreeNode(nodes[i].children, targetId)) return true;
+        }
+      }
+      return false;
+    }
+
+    function syncTreeDoneUpward(nodes) {
+      (nodes || []).forEach(n => {
+        if (n.children && n.children.length) {
+          syncTreeDoneUpward(n.children);
+          n.done = n.children.every(c => c.done);
+        }
+      });
+    }
+
+    function buildSub(id, title, items) {
+      return {
+        id,
+        title,
+        done: false,
+        chips: (items || []).map((c, i) => ({ id: id + '_c' + i, text: c, done: false, children: [] })),
+        links: '',
+        pdfs: [],
+        note: ''
+      };
+    }
+
+    /* ============================================================
        DEFAULT DATA & OFFICIAL EFOMM GRADING RULES
        ============================================================ */
     const DEFAULT_GRADE_RULES = `• Quantidade de provas (NORMAM-102/DPC): disciplinas com mais de 30h têm pelo menos 2 provas (P1 e P2); disciplinas de até 30h podem ter avaliação única.
@@ -673,10 +822,6 @@
 • Prova Final (PF / Recuperação): média entre 3,0 e 5,9. Para aprovar, é necessário Média + PF ≥ 12 (média ≥ 6,0). A nota da PF serve apenas para aprovação e não entra para subir a classificação/antiguidade.
 • Reprovação direta: média abaixo de 3,0 (sem direito à PF).
 • Média do Semestre: média aritmética simples das médias finais das disciplinas.`;
-
-    function buildSub(id, title, chips) {
-      return { id, title, done: false, chips: chips.map((c, i) => ({ id: id + '_c' + i, text: c, done: false })), links: '', pdfs: [], note: '' };
-    }
 
     function getDefaultState() {
       return {
@@ -999,16 +1144,28 @@
       };
     }
 
-    const STORAGE_KEY = 'missao_efomm_v6';
+    const STORAGE_KEY = 'missao_efomm_v7';
     let state = loadState();
     let devMode = false;
     let examTypeFilter = 'Todas';
     let saveTimer = null;
     let resizeTimer = null;
 
+    function migrateAllTrees(st) {
+      (st.semesters || []).forEach(sem => {
+        (sem.disciplines || []).forEach(d => {
+          (d.topics || []).forEach(t => {
+            (t.subtopics || []).forEach(s => {
+              s.chips = normalizeTreeNodes(s.chips || []);
+            });
+          });
+        });
+      });
+    }
+
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('missao_efomm_v5') || localStorage.getItem('missao_efomm_v4');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('missao_efomm_v6') || localStorage.getItem('missao_efomm_v5') || localStorage.getItem('missao_efomm_v4');
         if (!raw) return getDefaultState();
         const parsed = JSON.parse(raw);
         const def = getDefaultState();
@@ -1016,6 +1173,7 @@
         if (!parsed.timetable) parsed.timetable = def.timetable;
         if (!parsed.grades) parsed.grades = {};
         if (!parsed.gradeRulesText) parsed.gradeRulesText = DEFAULT_GRADE_RULES;
+        migrateAllTrees(parsed);
         return parsed;
       } catch {
         return getDefaultState();
@@ -1172,7 +1330,7 @@
     }
 
     /* ============================================================
-       TAB 2: ASSUNTOS
+       TAB 2: ASSUNTOS (RECURSIVE HIERARCHICAL TREE)
        ============================================================ */
     function countSubtopics(disc) {
       let total = 0, done = 0;
@@ -1367,8 +1525,31 @@
       });
     }
 
+    function renderTreeNodesHtml(discCode, topicId, subId, nodes) {
+      return (nodes || []).map(node => `
+        <div class="tree-node ${node.done ? 'done' : ''}" data-node-id="${node.id}">
+          <div class="tree-row">
+            <div class="tree-row-left" onclick="toggleTreeNode('${escapeHtml(discCode)}','${topicId}','${subId}','${node.id}')">
+              <span class="mini-chk">✓</span>
+              <span class="tree-text">${escapeHtml(node.text)}</span>
+            </div>
+            <div class="tree-dev-btns">
+              <button class="tree-act-btn add" title="Adicionar sub-nível aqui" onclick="openTreeNodeModal('${escapeHtml(discCode)}','${topicId}','${subId}','${node.id}','')">+</button>
+              <button class="tree-act-btn" title="Editar item" onclick="openTreeNodeModal('${escapeHtml(discCode)}','${topicId}','${subId}','','${node.id}')">✎</button>
+              <button class="tree-act-btn del" title="Excluir item" onclick="deleteTreeNode('${escapeHtml(discCode)}','${topicId}','${subId}','${node.id}')">✕</button>
+            </div>
+          </div>
+          ${node.children && node.children.length ? `
+            <div class="tree-children">
+              ${renderTreeNodesHtml(discCode, topicId, subId, node.children)}
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
     function renderSubtopicNode(discCode, topicId, sub) {
-      const chipsDone = sub.chips.filter(c => c.done).length;
+      const counts = countTreeNodes(sub.chips || []);
       const isBizuOpen = !!state.openBizu[sub.id];
       const parsedLinks = parseLinksList(sub.links);
       const pdfs = sub.pdfs || [];
@@ -1385,24 +1566,22 @@
               <div class="subtopic-title">${escapeHtml(sub.title)}</div>
             </div>
             <div class="subtopic-right">
-              <span class="chip-count" id="cc_${sub.id}">${chipsDone}/${sub.chips.length}</span>
+              <span class="chip-count" id="cc_${sub.id}">${counts.done}/${counts.total}</span>
               <button class="clip-btn ${attachCount ? 'has-data' : ''}" title="Bizus, Links e PDFs" onclick="toggleBizu('${escapeHtml(discCode)}','${topicId}','${sub.id}')">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
                 ${attachCount ? `<span class="clip-badge">${attachCount}</span>` : ''}
               </button>
-              <button class="btn btn-sm dev-only" onclick="openSubtopicModal('${escapeHtml(discCode)}','${topicId}','${sub.id}')">✎</button>
-              <button class="btn btn-sm btn-danger dev-only" onclick="deleteSubtopic('${escapeHtml(discCode)}','${topicId}','${sub.id}')">✕</button>
+              <button class="btn btn-sm btn-amber dev-only" title="Adicionar sub-subtópico" onclick="openTreeNodeModal('${escapeHtml(discCode)}','${topicId}','${sub.id}','','')">+</button>
+              <button class="btn btn-sm dev-only" title="Editar subtópico" onclick="openSubtopicModal('${escapeHtml(discCode)}','${topicId}','${sub.id}')">✎</button>
+              <button class="btn btn-sm btn-danger dev-only" title="Excluir subtópico" onclick="deleteSubtopic('${escapeHtml(discCode)}','${topicId}','${sub.id}')">✕</button>
             </div>
           </div>
 
-          <div class="chips-wrap">
-            ${sub.chips.map(ch => `
-              <span class="sub-chip ${ch.done ? 'done' : ''}" data-chip-id="${ch.id}" onclick="toggleChip('${escapeHtml(discCode)}','${topicId}','${sub.id}','${ch.id}')">
-                ${escapeHtml(ch.text)}
-              </span>
-            `).join('')}
-            <button class="btn btn-sm btn-amber dev-only" style="padding:2px 8px; font-size:10.5px;" onclick="openChipsModal('${escapeHtml(discCode)}','${topicId}','${sub.id}')">✎ Chips</button>
-          </div>
+          ${(sub.chips && sub.chips.length) ? `
+            <div class="tree-root">
+              ${renderTreeNodesHtml(discCode, topicId, sub.id, sub.chips)}
+            </div>
+          ` : ''}
 
           ${isBizuOpen ? `
             <div class="bizu-drawer">
@@ -1493,6 +1672,14 @@
       if (chk) { chk.classList.add('ripple'); setTimeout(() => chk.classList.remove('ripple'), 520); }
     }
 
+    function syncTreeDomRecursive(container, nodes) {
+      (nodes || []).forEach(n => {
+        const el = container.querySelector(`.tree-node[data-node-id="${CSS.escape(n.id)}"]`);
+        if (el) el.classList.toggle('done', n.done);
+        if (n.children && n.children.length) syncTreeDomRecursive(container, n.children);
+      });
+    }
+
     function syncDisciplineUI(discCode, topicId, sub) {
       const d = getDiscipline(state.currentSem, discCode);
       if (!d) return;
@@ -1517,12 +1704,10 @@
         node.classList.toggle('done', sub.done);
         const chk = document.getElementById('chk_' + sub.id);
         if (chk) chk.classList.toggle('checked', sub.done);
+        const counts = countTreeNodes(sub.chips || []);
         const cc = document.getElementById('cc_' + sub.id);
-        if (cc) cc.textContent = `${sub.chips.filter(x => x.done).length}/${sub.chips.length}`;
-        sub.chips.forEach(ch => {
-          const el = node.querySelector(`.sub-chip[data-chip-id="${ch.id}"]`);
-          if (el) el.classList.toggle('done', ch.done);
-        });
+        if (cc) cc.textContent = `${counts.done}/${counts.total}`;
+        syncTreeDomRecursive(node, sub.chips || []);
       }
       renderSemHero();
       updateSingleRail(topicId);
@@ -1554,23 +1739,113 @@
       const sub = findSubtopic(discCode, topicId, subId);
       if (!sub) return;
       sub.done = !sub.done;
-      sub.chips.forEach(c => c.done = sub.done);
+      setSubtreeDone(sub.chips || [], sub.done);
       saveState();
       syncDisciplineUI(discCode, topicId, sub);
       if (sub.done) fireEnergyPulse(topicId, subId);
     }
 
-    function toggleChip(discCode, topicId, subId, chipId) {
+    function toggleTreeNode(discCode, topicId, subId, nodeId) {
       const sub = findSubtopic(discCode, topicId, subId);
       if (!sub) return;
-      const ch = sub.chips.find(c => c.id === chipId);
-      if (!ch) return;
-      const wasDone = sub.done;
-      ch.done = !ch.done;
+      const target = findTreeNode(sub.chips || [], nodeId);
+      if (!target) return;
+
+      const wasSubDone = sub.done;
+      target.done = !target.done;
+      if (target.children && target.children.length) {
+        setSubtreeDone(target.children, target.done);
+      }
+      syncTreeDoneUpward(sub.chips || []);
       sub.done = sub.chips.length > 0 && sub.chips.every(c => c.done);
+
       saveState();
       syncDisciplineUI(discCode, topicId, sub);
-      if (!wasDone && sub.done) fireEnergyPulse(topicId, subId);
+      if (!wasSubDone && sub.done) fireEnergyPulse(topicId, subId);
+    }
+
+    function openTreeNodeModal(discCode, topicId, subId, parentNodeId, editNodeId) {
+      const sub = findSubtopic(discCode, topicId, subId);
+      if (!sub) return;
+      const editing = editNodeId ? findTreeNode(sub.chips || [], editNodeId) : null;
+      const parent = parentNodeId ? findTreeNode(sub.chips || [], parentNodeId) : null;
+
+      if (editing) {
+        openModal(`
+          <div class="modal-head">
+            <div class="modal-title">Editar Item da Árvore</div>
+            <button class="btn btn-sm" onclick="closeModal()">✕</button>
+          </div>
+          <div class="form-group">
+            <label>Texto do item</label>
+            <input class="input" id="mTreeInput" value="${escapeHtml(editing.text)}" autofocus />
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button class="btn" onclick="closeModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="saveTreeNodeModal('${escapeHtml(discCode)}','${topicId}','${subId}','','${editNodeId}')">Salvar</button>
+          </div>
+        `);
+      } else {
+        const ctxLabel = parent ? `Filho(s) de "${parent.text}"` : `Sub-subtópico(s) de "${sub.title}"`;
+        openModal(`
+          <div class="modal-head">
+            <div class="modal-title">Adicionar Sub-nível</div>
+            <button class="btn btn-sm" onclick="closeModal()">✕</button>
+          </div>
+          <div class="form-group">
+            <label>${escapeHtml(ctxLabel)} — digite 1 por linha para adicionar vários de uma vez</label>
+            <textarea class="textarea" id="mTreeInput" placeholder="Ex: Caso 1&#10;Caso 2&#10;Exemplos resolvidos" autofocus></textarea>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button class="btn" onclick="closeModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="saveTreeNodeModal('${escapeHtml(discCode)}','${topicId}','${subId}','${parentNodeId || ''}','')">Adicionar</button>
+          </div>
+        `);
+      }
+    }
+
+    function saveTreeNodeModal(discCode, topicId, subId, parentNodeId, editNodeId) {
+      const sub = findSubtopic(discCode, topicId, subId);
+      if (!sub) return;
+      const raw = document.getElementById('mTreeInput').value;
+
+      if (editNodeId) {
+        const node = findTreeNode(sub.chips || [], editNodeId);
+        if (node && raw.trim()) node.text = raw.trim();
+      } else {
+        const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+        if (!lines.length) return;
+        const targetArr = parentNodeId
+          ? (findTreeNode(sub.chips || [], parentNodeId)?.children)
+          : (sub.chips = sub.chips || []);
+        if (!targetArr) return;
+        lines.forEach((txt, i) => {
+          targetArr.push({
+            id: 'n_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
+            text: txt,
+            done: false,
+            children: []
+          });
+        });
+        syncTreeDoneUpward(sub.chips);
+        sub.done = sub.chips.length > 0 && sub.chips.every(c => c.done);
+      }
+
+      saveState(true);
+      closeModal();
+      rerenderDisciplineCard(discCode);
+      renderSemHero();
+    }
+
+    function deleteTreeNode(discCode, topicId, subId, nodeId) {
+      const sub = findSubtopic(discCode, topicId, subId);
+      if (!sub) return;
+      removeTreeNode(sub.chips || [], nodeId);
+      syncTreeDoneUpward(sub.chips || []);
+      if (sub.chips.length > 0) sub.done = sub.chips.every(c => c.done);
+      saveState(true);
+      rerenderDisciplineCard(discCode);
+      renderSemHero();
     }
 
     function saveBizu(discCode, topicId, subId) {
@@ -1919,7 +2194,7 @@
     }
 
     /* ============================================================
-       TAB 4: NOTAS (OFICIAL EFOMM + AVALIAÇÕES CUSTOM + REGRAS EDITÁVEIS)
+       TAB 4: NOTAS
        ============================================================ */
     function getGradeRecord(disc) {
       let g = state.grades[disc.code];
@@ -1930,7 +2205,6 @@
         g = { items: defaultItems, pf: '', pdfs: [] };
         state.grades[disc.code] = g;
       } else if (!Array.isArray(g.items)) {
-        // Safe migration from older version
         const items = [
           { id: 'i1', name: 'P1', weight: 1, val: g.p1 || '' },
           { id: 'i2', name: 'P2', weight: 1, val: g.p2 || '' }
@@ -2013,11 +2287,7 @@
           const w = Number(it.weight) > 0 ? Number(it.weight) : 1;
           totalWeight += w;
           const v = parseFloat(it.val);
-          if (!isNaN(v)) {
-            filledWeight += w;
-            weightedSum += v * w;
-            filledCount++;
-          }
+          if (!isNaN(v)) { filledWeight += w; weightedSum += v * w; filledCount++; }
         });
 
         let statusHtml = '<span class="badge slate">Sem notas</span>';
@@ -2035,7 +2305,7 @@
             : `Média parcial: <b>${currentPartial.toFixed(1)}</b>. Precisa de <b>${need.toFixed(1)}</b> nas avaliações restantes para passar direto.`;
         } else if (filledCount === items.length && items.length > 0) {
           avg = weightedSum / totalWeight;
-          closedAvgs.push(avg); // Regimento: PF não altera média de classificação
+          closedAvgs.push(avg);
 
           if (avg >= 6.0) {
             statusHtml = `<span class="badge emerald">Aprovado (${avg.toFixed(2)})</span>`;
@@ -2116,7 +2386,6 @@
 
       document.getElementById('notasGrid').innerHTML = html;
 
-      // Semester Simple Arithmetic Average Badge (Art. 147 Regimento)
       const avgBadge = document.getElementById('notasSemAvgBadge');
       if (closedAvgs.length) {
         const semAvg = closedAvgs.reduce((a, b) => a + b, 0) / closedAvgs.length;
@@ -2144,7 +2413,6 @@
       renderNotas();
     }
 
-    // Modal to add/remove/reweight exams & assignments per discipline
     let tempAssessments = [];
     function openConfigAssessmentsModal(discCode) {
       const d = getDiscipline(state.currentSem, discCode);
@@ -2494,7 +2762,7 @@
     }
 
     /* ============================================================
-       MODO DEV — FULL 4-LEVEL CRUD + BACKUP WARNING
+       MODO DEV — FULL CRUD + BACKUP WARNING
        ============================================================ */
     function openDisciplineModal(editCode) {
       const sem = getCurrentSem();
@@ -2579,11 +2847,12 @@
 
     function openSubtopicModal(discCode, topicId, subId) {
       const sub = subId ? findSubtopic(discCode, topicId, subId) : null;
-      const chipsText = sub ? sub.chips.map(c => c.text).join('\n') : '';
       openModal(`
         <div class="modal-head"><div class="modal-title">${sub ? 'Editar Subtópico' : 'Novo Subtópico'}</div><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
         <div class="form-group"><label>Título do Subtópico</label><input class="input" id="msTitle" value="${escapeHtml(sub?.title || '')}" placeholder="Ex: Regras de Simpson" /></div>
-        <div class="form-group"><label>Sub-subtópicos / Chips (1 por linha)</label><textarea class="textarea" id="msChips" placeholder="1ª Regra de Simpson&#10;2ª Regra de Simpson">${escapeHtml(chipsText)}</textarea></div>
+        ${!sub ? `
+          <div class="form-group"><label>Sub-subtópicos iniciais (opcional, 1 por linha)</label><textarea class="textarea" id="msItems" placeholder="1ª Regra de Simpson&#10;2ª Regra de Simpson"></textarea></div>
+        ` : `<div style="font-size:11.5px; color:var(--text-dim);">Use os botões <b>+</b>, <b>✎</b> e <b>✕</b> diretamente nos itens da árvore para gerenciar os sub-níveis.</div>`}
         <div style="display:flex; justify-content:flex-end; gap:8px;">
           <button class="btn" onclick="closeModal()">Cancelar</button>
           <button class="btn btn-primary" onclick="saveSubtopicModal('${escapeHtml(discCode)}','${topicId}','${subId || ''}')">Salvar</button>
@@ -2595,19 +2864,14 @@
       const d = getDiscipline(state.currentSem, discCode);
       const t = d?.topics.find(x => x.id === topicId);
       const title = document.getElementById('msTitle').value.trim();
-      const chipLines = document.getElementById('msChips').value.split('\n').map(x => x.trim()).filter(Boolean);
       if (!t || !title) return;
       if (subId) {
         const sub = t.subtopics.find(s => s.id === subId);
-        if (sub) {
-          sub.title = title;
-          sub.chips = chipLines.map((txt, i) => {
-            const old = sub.chips.find(c => c.text === txt);
-            return { id: old ? old.id : sub.id + '_c' + Date.now() + i, text: txt, done: old ? old.done : false };
-          });
-        }
+        if (sub) sub.title = title;
       } else {
-        t.subtopics.push(buildSub('s_' + Date.now(), title, chipLines));
+        const itemsEl = document.getElementById('msItems');
+        const lines = itemsEl ? itemsEl.value.split('\n').map(x => x.trim()).filter(Boolean) : [];
+        t.subtopics.push(buildSub('s_' + Date.now(), title, lines));
       }
       saveState(true); closeModal(); rerenderDisciplineCard(discCode); renderSemHero();
     }
@@ -2619,8 +2883,6 @@
       t.subtopics = t.subtopics.filter(s => s.id !== subId);
       saveState(true); rerenderDisciplineCard(discCode); renderSemHero();
     }
-
-    function openChipsModal(discCode, topicId, subId) { openSubtopicModal(discCode, topicId, subId); }
 
     function exportData() {
       openModal(`
@@ -2655,7 +2917,9 @@
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          state = JSON.parse(reader.result);
+          const parsed = JSON.parse(reader.result);
+          migrateAllTrees(parsed);
+          state = parsed;
           saveState(true);
           switchTab(state.activeTab || 'passadico');
         } catch {}
