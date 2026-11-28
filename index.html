@@ -1,0 +1,2694 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Missão EFOMM — Painel Náutico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-0: #030914;
+      --bg-1: #071529;
+      --bg-2: #0c2240;
+      --glass: rgba(11, 26, 50, 0.86);
+      --glass-strong: rgba(8, 20, 40, 0.96);
+      --glass-border: rgba(56, 189, 248, 0.2);
+      --glass-border-strong: rgba(56, 189, 248, 0.4);
+      --cyan: #38bdf8;
+      --cyan-bright: #00e5ff;
+      --blue: #2563eb;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --violet: #8b5cf6;
+      --slate: #94a3b8;
+      --text: #e2f1ff;
+      --text-dim: #8aa4c2;
+      --rail-bg: rgba(56, 189, 248, 0.16);
+      --radius: 16px;
+      --sidebar-w: 240px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { background-color: var(--bg-0); }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, #0b2244 0%, var(--bg-1) 40%, var(--bg-0) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 84px;
+    }
+
+    .app-shell { position: relative; z-index: 1; width: 100%; max-width: 680px; margin: 0 auto; }
+
+    /* HEADER */
+    .topbar {
+      position: sticky; top: 0; z-index: 40; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px; padding: 12px 16px;
+      background: rgba(4, 12, 26, 0.94); border-bottom: 1px solid var(--glass-border);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.16), rgba(37, 99, 235, 0.28));
+      border: 1px solid rgba(0, 229, 255, 0.38); display: grid; place-items: center; flex-shrink: 0;
+    }
+    .brand-title {
+      font-family: 'Orbitron', sans-serif; font-size: 15px; font-weight: 800; letter-spacing: 0.06em;
+      background: linear-gradient(90deg, #ffffff, var(--cyan-bright));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.1; white-space: nowrap;
+    }
+    .brand-sub { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-dim); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+    .btn-dev {
+      font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      padding: 7px 11px; border-radius: 10px; border: 1px solid var(--glass-border);
+      background: rgba(15, 35, 66, 0.8); color: var(--text-dim); cursor: pointer;
+    }
+    .btn-dev.active { background: rgba(245, 158, 11, 0.2); border-color: var(--amber); color: #fcd34d; }
+
+    .sidebar { display: none; }
+    .main-content { padding: 14px 14px 28px; }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: rgba(4, 12, 26, 0.96); border-top: 1px solid var(--glass-border);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; padding: 7px 4px; border-radius: 12px; border: none; background: transparent;
+      color: var(--text-dim); font-size: 10.5px; font-weight: 600; cursor: pointer;
+    }
+    .nav-btn svg { width: 20px; height: 20px; }
+    .nav-btn.active {
+      color: var(--cyan-bright); background: rgba(56, 189, 248, 0.14);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.28);
+    }
+
+    /* CARDS & UI */
+    .card {
+      background: var(--glass); border: 1px solid var(--glass-border);
+      border-radius: var(--radius); padding: 15px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+    .section-title {
+      font-family: 'Orbitron', sans-serif; font-size: 13px; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--cyan); margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+
+    .pill-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .pill-row::-webkit-scrollbar { display: none; }
+    .pill {
+      flex-shrink: 0; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--glass-border);
+      background: rgba(11, 27, 52, 0.85); color: var(--text-dim); font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .pill.active {
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.22), rgba(37, 99, 235, 0.42));
+      border-color: var(--cyan-bright); color: #fff;
+    }
+
+    .progress-bar { width: 100%; height: 7px; background: rgba(148, 163, 184, 0.16); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--blue), var(--cyan-bright)); transition: width 0.28s ease-out; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--glass-border-strong);
+      background: rgba(14, 38, 72, 0.88); color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--cyan-bright); color: #fff; }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: rgba(56, 189, 248, 0.65); color: #fff; }
+    .btn-amber { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.5); color: #fcd34d; }
+    .btn-danger { background: rgba(244, 63, 94, 0.16); border-color: rgba(244, 63, 94, 0.4); color: #fda4af; }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+
+    .input, .select, .textarea {
+      width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--glass-border);
+      background: rgba(4, 12, 26, 0.88); color: var(--text); font-family: inherit; font-size: 13px; outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--cyan-bright); }
+    .textarea { resize: vertical; min-height: 70px; line-height: 1.45; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em;
+      border: 1px solid var(--glass-border); background: rgba(15, 36, 68, 0.85); color: var(--cyan);
+    }
+    .badge.amber { color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.15); }
+    .badge.emerald { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.15); }
+    .badge.rose { color: #fda4af; border-color: rgba(244, 63, 94, 0.45); background: rgba(244, 63, 94, 0.15); }
+    .badge.slate { color: #cbd5e1; border-color: rgba(148, 163, 184, 0.35); background: rgba(148, 163, 184, 0.14); }
+
+    /* DEV BAR */
+    .dev-bar {
+      display: none; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px;
+      margin-bottom: 12px; border-radius: 12px; background: rgba(245, 158, 11, 0.12);
+      border: 1px dashed rgba(245, 158, 11, 0.55);
+    }
+    body.dev-mode .dev-bar { display: flex; }
+    .dev-only { display: none !important; }
+    body.dev-mode .dev-only { display: inline-flex !important; }
+
+    /* SEMESTER HERO */
+    .sem-hero { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+    .sem-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .sem-title { font-family: 'Orbitron', sans-serif; font-size: 19px; font-weight: 800; margin-top: 4px; }
+    .sem-pct { font-family: 'Orbitron', sans-serif; font-size: 24px; font-weight: 800; color: var(--cyan-bright); line-height: 1; text-align: right; }
+    .sem-meta { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-dim); }
+
+    /* DISCIPLINES */
+    .disc-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
+    .disc-card { padding: 0; overflow: hidden; contain: layout style; }
+    .disc-card.completed { border-color: rgba(0, 229, 255, 0.52); }
+
+    .disc-header { padding: 14px 15px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; user-select: none; }
+    .disc-header-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .disc-badges { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .disc-name { font-size: 15.5px; font-weight: 700; color: #fff; line-height: 1.25; }
+
+    .prof-inline-btn {
+      display: inline-flex; align-items: center; gap: 4px; margin-top: 2px;
+      background: none; border: none; padding: 0; color: var(--text-dim);
+      font-family: inherit; font-size: 11.5px; cursor: pointer; text-align: left;
+    }
+    .prof-inline-btn:hover { color: var(--cyan-bright); }
+
+    .disc-actions-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .btn-exam-shortcut {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.28); background: rgba(56, 189, 248, 0.1);
+      color: var(--cyan); font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .btn-exam-shortcut:hover { background: rgba(56, 189, 248, 0.2); border-color: var(--cyan-bright); color: #fff; }
+    .disc-body { padding: 4px 14px 16px; border-top: 1px solid rgba(56, 189, 248, 0.14); }
+
+    /* CIRCUIT ENGINE */
+    .topic-block { margin-top: 14px; }
+    .topic-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .topic-title-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .topic-num {
+      width: 22px; height: 22px; border-radius: 7px; background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35); color: var(--cyan-bright);
+      font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .topic-title { font-size: 13.5px; font-weight: 700; color: #dbeafe; }
+
+    .circuit-list { position: relative; padding-left: 24px; display: flex; flex-direction: column; gap: 10px; }
+    .circuit-rail-bg { position: absolute; left: 8px; top: 0; bottom: 12px; width: 2px; background: var(--rail-bg); border-radius: 2px; }
+    .circuit-rail-active {
+      position: absolute; left: 8px; top: 0; width: 2px; height: 0px;
+      background: linear-gradient(180deg, var(--blue), var(--cyan-bright));
+      box-shadow: 0 0 6px var(--cyan-bright); border-radius: 2px;
+      transition: height 0.3s ease-out; will-change: height;
+    }
+    .energy-pulse {
+      position: absolute; left: 6px; top: 0; width: 6px; height: 26px; border-radius: 99px;
+      background: linear-gradient(180deg, transparent, var(--cyan-bright), #ffffff);
+      box-shadow: 0 0 10px var(--cyan-bright); pointer-events: none; z-index: 5;
+      will-change: transform, opacity; animation: pulseTravel 0.5s ease-out forwards;
+    }
+    @keyframes pulseTravel {
+      0% { transform: translateY(0px); opacity: 1; }
+      85% { transform: translateY(var(--pulse-dist, 120px)); opacity: 1; }
+      100% { transform: translateY(var(--pulse-dist, 120px)); opacity: 0; }
+    }
+
+    .subtopic-node {
+      position: relative; background: rgba(7, 19, 39, 0.84);
+      border: 1px solid rgba(56, 189, 248, 0.16); border-radius: 13px; padding: 11px 12px;
+    }
+    .subtopic-node.done { border-color: rgba(0, 229, 255, 0.45); background: rgba(9, 30, 60, 0.88); }
+    .node-branch { position: absolute; left: -16px; top: 22px; width: 16px; height: 2px; background: var(--rail-bg); }
+    .node-dot {
+      position: absolute; left: -19px; top: 19px; width: 8px; height: 8px; border-radius: 50%;
+      background: #17345b; border: 1.5px solid rgba(56, 189, 248, 0.45); z-index: 2;
+    }
+    .subtopic-node.done .node-branch { background: var(--cyan-bright); }
+    .subtopic-node.done .node-dot { background: var(--cyan-bright); border-color: #fff; box-shadow: 0 0 8px var(--cyan-bright); }
+
+    .subtopic-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .subtopic-left { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+    .check-btn {
+      width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid rgba(56, 189, 248, 0.45);
+      background: rgba(4, 12, 26, 0.9); color: transparent; display: grid; place-items: center;
+      cursor: pointer; flex-shrink: 0; margin-top: 1px; position: relative;
+    }
+    .check-btn.checked { background: linear-gradient(135deg, var(--cyan), var(--blue)); border-color: var(--cyan-bright); color: #030914; }
+    .check-btn.ripple::after {
+      content: ""; position: absolute; inset: -4px; border-radius: 10px; border: 2px solid var(--cyan-bright);
+      animation: checkRipple 0.5s ease-out forwards;
+    }
+    @keyframes checkRipple { 0% { transform: scale(0.85); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+
+    .subtopic-title { font-size: 13.5px; font-weight: 600; color: #f1f5f9; line-height: 1.3; }
+    .subtopic-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .chip-count { font-size: 11px; font-weight: 600; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+
+    .clip-btn {
+      position: relative; width: 28px; height: 28px; border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.24); background: rgba(15, 36, 68, 0.8);
+      color: var(--text-dim); display: grid; place-items: center; cursor: pointer;
+    }
+    .clip-btn:hover, .clip-btn.has-data { color: var(--cyan-bright); border-color: rgba(0, 229, 255, 0.5); background: rgba(0, 229, 255, 0.14); }
+    .clip-badge {
+      position: absolute; top: -5px; right: -5px; min-width: 15px; height: 15px; padding: 0 3px;
+      border-radius: 99px; background: var(--cyan-bright); color: #030914; font-size: 9.5px; font-weight: 800; display: grid; place-items: center;
+    }
+
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; padding-left: 32px; }
+    .sub-chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px;
+      font-size: 11.5px; background: rgba(148, 163, 184, 0.1); border: 1px solid rgba(148, 163, 184, 0.22);
+      color: var(--text-dim); cursor: pointer;
+    }
+    .sub-chip::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--slate); }
+    .sub-chip.done { background: rgba(0, 229, 255, 0.16); border-color: rgba(0, 229, 255, 0.48); color: #e0f2fe; }
+    .sub-chip.done::before { background: var(--cyan-bright); }
+
+    /* BIZU DRAWER & ATTACHMENTS */
+    .bizu-drawer {
+      margin-top: 10px; padding: 12px; border-radius: 11px; background: rgba(3, 10, 22, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.24); display: flex; flex-direction: column; gap: 10px;
+    }
+    .bizu-label { font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 0.1em; color: var(--cyan); text-transform: uppercase; margin-bottom: 4px; }
+    .link-cards, .pdf-cards { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+    .attachment-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 9px; background: rgba(12, 30, 58, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.22); font-size: 12px;
+    }
+    .attachment-item a, .attachment-link-btn {
+      color: var(--cyan-bright); text-decoration: none; font-weight: 600;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      background: none; border: none; cursor: pointer; text-align: left; padding: 0; font-family: inherit; font-size: 12px;
+    }
+
+    /* MATERIAIS */
+    .filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .exams-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
+    .exam-card { position: relative; display: flex; flex-direction: column; gap: 10px; border-left: 4px solid var(--slate); }
+    .exam-card.st-pendente { border-left-color: #64748b; }
+    .exam-card.st-andamento { border-left-color: var(--cyan-bright); }
+    .exam-card.st-refazer { border-left-color: var(--amber); }
+    .exam-card.st-dominada { border-left-color: var(--emerald); }
+
+    .exam-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .slot-box {
+      padding: 9px 10px; border-radius: 10px; background: rgba(4, 12, 26, 0.8);
+      border: 1px solid rgba(56, 189, 248, 0.2); display: flex; flex-direction: column; gap: 6px;
+    }
+    .slot-title { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); }
+    .status-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+    .st-btn {
+      padding: 4px 8px; border-radius: 7px; border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(7, 19, 39, 0.85); color: var(--text-dim); font-size: 10.5px; font-weight: 600; cursor: pointer;
+    }
+    .st-btn.active.st-pendente { background: rgba(148, 163, 184, 0.24); color: #fff; border-color: #94a3b8; }
+    .st-btn.active.st-andamento { background: rgba(0, 229, 255, 0.2); color: var(--cyan-bright); border-color: var(--cyan-bright); }
+    .st-btn.active.st-refazer { background: rgba(245, 158, 11, 0.22); color: #fcd34d; border-color: var(--amber); }
+    .st-btn.active.st-dominada { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border-color: var(--emerald); }
+
+    /* NOTAS (DYNAMIC ASSESSMENTS + RULES BOX) */
+    .rules-card {
+      margin-bottom: 14px;
+      border-color: rgba(56, 189, 248, 0.32);
+      background: rgba(8, 22, 46, 0.9);
+    }
+    .rules-body {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(56, 189, 248, 0.14);
+    }
+    .grade-items-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .grade-item-box {
+      flex: 1 1 78px;
+      max-width: 115px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .grade-item-lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-dim);
+      display: flex;
+      justify-content: space-between;
+    }
+    .grade-item-box input {
+      padding: 6px 8px;
+      font-size: 12.5px;
+      text-align: center;
+    }
+    .pf-box {
+      margin-top: 10px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .grade-pdfs-wrap {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-top: 10px;
+      border-top: 1px solid rgba(56, 189, 248, 0.12); align-items: center;
+    }
+    .grade-pdf-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 8px;
+      background: rgba(12, 30, 58, 0.9); border: 1px solid rgba(56, 189, 248, 0.28); font-size: 11.5px;
+    }
+
+    /* CRONOGRAMA DE AULAS */
+    .timetable-scroll {
+      overflow-x: auto; border-radius: 12px; border: 1px solid rgba(56, 189, 248, 0.18);
+      background: rgba(4, 12, 26, 0.78);
+    }
+    .timetable-grid { display: grid; grid-template-columns: 52px repeat(6, minmax(112px, 1fr)); min-width: 724px; }
+    .tt-corner {
+      padding: 10px 6px; border-bottom: 1px solid rgba(56, 189, 248, 0.18); border-right: 1px solid rgba(56, 189, 248, 0.12);
+      font-size: 10px; color: var(--text-dim); text-align: center; font-family: 'Orbitron', sans-serif;
+    }
+    .tt-day-head {
+      padding: 10px 6px; text-align: center; font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.06em; color: #dbeafe; border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+      border-right: 1px solid rgba(56, 189, 248, 0.1); background: rgba(12, 30, 58, 0.55);
+    }
+    .tt-day-head:last-child { border-right: none; }
+    .tt-times-col { position: relative; border-right: 1px solid rgba(56, 189, 248, 0.12); background: rgba(4, 11, 24, 0.65); }
+    .tt-hour-label {
+      height: 52px; padding: 4px 6px 0 0; text-align: right; font-size: 10.5px; font-weight: 600;
+      color: var(--text-dim); border-bottom: 1px solid rgba(56, 189, 248, 0.08); font-variant-numeric: tabular-nums;
+    }
+    .tt-day-col { position: relative; border-right: 1px solid rgba(56, 189, 248, 0.1); cursor: pointer; }
+    .tt-day-col:last-child { border-right: none; }
+    .tt-hour-cell { height: 52px; border-bottom: 1px solid rgba(56, 189, 248, 0.08); }
+    .tt-hour-cell:hover { background: rgba(56, 189, 248, 0.05); }
+
+    .tt-class-block {
+      position: absolute; left: 3px; right: 3px; border-radius: 8px; padding: 5px 7px;
+      overflow: hidden; cursor: pointer; z-index: 3; border-left: 3px solid var(--cyan-bright);
+      background: rgba(14, 116, 144, 0.34); border-top: 1px solid rgba(56, 189, 248, 0.25);
+      border-right: 1px solid rgba(56, 189, 248, 0.2); border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+    }
+    .tt-class-block.c-cyan { border-left-color: #00e5ff; background: rgba(2, 132, 199, 0.32); }
+    .tt-class-block.c-blue { border-left-color: #60a5fa; background: rgba(37, 99, 235, 0.34); }
+    .tt-class-block.c-emerald { border-left-color: #34d399; background: rgba(5, 150, 105, 0.32); }
+    .tt-class-block.c-amber { border-left-color: #fbbf24; background: rgba(217, 119, 6, 0.32); }
+    .tt-class-block.c-rose { border-left-color: #fb7185; background: rgba(225, 29, 72, 0.3); }
+    .tt-class-block.c-violet { border-left-color: #a78bfa; background: rgba(124, 58, 237, 0.32); }
+    .tt-class-title { font-size: 11.5px; font-weight: 700; color: #fff; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tt-class-time { font-size: 10px; color: #cbd5e1; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .tt-class-meta { font-size: 10px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .two-col-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100; background: rgba(2, 8, 18, 0.8);
+      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto;
+      background: var(--glass-strong); border: 1px solid var(--glass-border-strong);
+      border-radius: 18px; padding: 18px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .modal-title { font-family: 'Orbitron', sans-serif; font-size: 14px; color: var(--cyan-bright); }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: 11.5px; font-weight: 600; color: var(--text-dim); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .pdf-frame { width: 100%; height: 70vh; border: 1px solid var(--glass-border); border-radius: 10px; background: #0b1220; }
+    .empty-state { text-align: center; padding: 28px 16px; color: var(--text-dim); font-size: 13px; }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    /* TABLET LANDSCAPE & DESKTOP (>= 900px) */
+    @media (min-width: 900px) {
+      body { padding-bottom: 0; }
+      .app-shell { max-width: none; display: grid; grid-template-columns: var(--sidebar-w) 1fr; min-height: 100vh; }
+      .topbar, .bottom-nav { display: none; }
+
+      .sidebar {
+        display: flex; flex-direction: column; justify-content: space-between;
+        position: sticky; top: 0; height: 100vh; padding: 18px 14px;
+        background: rgba(4, 12, 26, 0.96); border-right: 1px solid var(--glass-border); z-index: 30;
+      }
+      .sidebar-nav { display: flex; flex-direction: column; gap: 6px; margin-top: 22px; }
+      .sidebar .nav-btn { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 11px 13px; font-size: 13px; border-radius: 12px; }
+      .sidebar-footer { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid var(--glass-border); }
+
+      .main-content { padding: 22px 26px 36px; max-width: 1380px; width: 100%; margin: 0 auto; }
+      .disc-grid, .exams-grid, .two-col-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
+      .filter-grid { grid-template-columns: 1fr 1fr 1.4fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9.5" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="2 2"/>
+              <path d="M12 3.5V19.5M8.5 7.5H15.5M6.5 14C6.5 17.5 9 19.5 12 19.5C15 19.5 17.5 17.5 17.5 14" stroke="#00e5ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="12" cy="5.2" r="1.5" fill="#00e5ff"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Missão EFOMM</div>
+            <div class="brand-sub">Náutica • HUD</div>
+          </div>
+        </div>
+        <nav class="sidebar-nav" id="sidebarNav"></nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn-dev" id="btnDevSide" onclick="toggleDevMode()">MODO DEV: OFF</button>
+        <div style="font-size: 11px; color: var(--text-dim); line-height: 1.4;">
+          100% offline • Modo Turbo.
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN COLUMN -->
+    <div>
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9.5" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="2 2"/>
+              <path d="M12 3.5V19.5M8.5 7.5H15.5M6.5 14C6.5 17.5 9 19.5 12 19.5C15 19.5 17.5 17.5 17.5 14" stroke="#00e5ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="12" cy="5.2" r="1.5" fill="#00e5ff"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Missão EFOMM</div>
+            <div class="brand-sub">Náutica • Painel</div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn-dev" id="btnDevTop" onclick="toggleDevMode()">DEV</button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- TAB 1: INÍCIO -->
+        <section id="tab-passadico" class="tab-view">
+          <div id="passadicoContent"></div>
+        </section>
+
+        <!-- TAB 2: ASSUNTOS (ÚNICO LOCAL COM SELETOR DE SEMESTRE) -->
+        <section id="tab-arvore" class="tab-view">
+          <div class="pill-row" id="semesterPills" style="margin-bottom: 12px;"></div>
+
+          <div class="dev-bar">
+            <span class="badge amber">MODO DEV ATIVO</span>
+            <button class="btn btn-sm btn-amber" onclick="openDisciplineModal()">+ Disciplina</button>
+            <button class="btn btn-sm" onclick="exportData()">Exportar JSON</button>
+            <button class="btn btn-sm" onclick="document.getElementById('importFile').click()">Importar JSON</button>
+            <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+            <button class="btn btn-sm btn-danger" onclick="resetAllData()">Resetar</button>
+          </div>
+
+          <div class="card sem-hero" id="semHero"></div>
+          <div class="pill-row" id="categoryPills"></div>
+          <div class="disc-grid" id="disciplinesGrid"></div>
+        </section>
+
+        <!-- TAB 3: MATERIAIS -->
+        <section id="tab-provas" class="tab-view">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
+            <div>
+              <div class="section-title" style="margin-bottom:2px;">Materiais — <span id="matSemLabel">1º Semestre</span></div>
+              <div style="font-size:12px; color:var(--text-dim);">Provas antigas e listas do semestre ativo (troque o semestre em Assuntos).</div>
+            </div>
+            <button class="btn btn-primary" onclick="openExamModal()">+ Novo Material</button>
+          </div>
+
+          <div class="card" style="margin-bottom:12px;">
+            <div class="filter-grid">
+              <select class="select" id="exFilterDisc" onchange="renderExams()"></select>
+              <select class="select" id="exFilterStatus" onchange="renderExams()">
+                <option value="all">Status: Todos</option>
+                <option value="refazer">Prioridade: Refazer</option>
+                <option value="pendente">Pendente</option>
+                <option value="andamento">Em andamento</option>
+                <option value="dominada">Dominada</option>
+              </select>
+              <input class="input" id="exFilterSearch" placeholder="Buscar por professor, ano (ex: 2025.1) ou título..." oninput="renderExams()" />
+            </div>
+            <div class="pill-row" id="examTypePills"></div>
+          </div>
+
+          <div class="exams-grid" id="examsGrid"></div>
+        </section>
+
+        <!-- TAB 4: NOTAS -->
+        <section id="tab-notas" class="tab-view">
+          <div class="section-title">
+            <span>Radar de Notas — <span id="notasSemLabel">1º Semestre</span></span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span class="badge emerald" id="notasSemAvgBadge" style="display:none;"></span>
+              <span class="badge">Média alvo: 6.0</span>
+            </div>
+          </div>
+          <div id="notasRulesBox"></div>
+          <div class="two-col-grid" id="notasGrid"></div>
+        </section>
+
+        <!-- TAB 5: AGENDA -->
+        <section id="tab-agenda" class="tab-view">
+          <div id="agendaContent"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" id="bottomNav"></nav>
+
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+
+  <script>
+    /* ============================================================
+       INDEXEDDB HELPER (OFFLINE PDFs + MEMORY-LEAK FIX)
+       ============================================================ */
+    const DB_NAME = 'MissaoEFOMM_DB';
+    const DB_STORE = 'pdfs';
+    let activePdfUrl = null;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE, { keyPath: 'id' });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function savePdfToDB(file) {
+      const db = await openDB();
+      const id = 'pdf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      const buffer = await file.arrayBuffer();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).put({ id, name: file.name, size: file.size, type: file.type || 'application/pdf', data: buffer });
+        tx.oncomplete = () => resolve({ id, name: file.name, size: file.size });
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getPdfFromDB(id) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, 'readonly');
+        const req = tx.objectStore(DB_STORE).get(id);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deletePdfFromDB(id) {
+      const db = await openDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).delete(id);
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    async function openPdfViewer(id) {
+      const rec = await getPdfFromDB(id);
+      if (!rec) return;
+      if (activePdfUrl) { URL.revokeObjectURL(activePdfUrl); activePdfUrl = null; }
+      const blob = new Blob([rec.data], { type: 'application/pdf' });
+      activePdfUrl = URL.createObjectURL(blob);
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">${escapeHtml(rec.name)}</div>
+          <button class="btn btn-sm" onclick="closeModal()">Fechar</button>
+        </div>
+        <iframe class="pdf-frame" src="${activePdfUrl}"></iframe>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <a class="btn btn-primary btn-sm" href="${activePdfUrl}" download="${escapeHtml(rec.name)}">Baixar PDF</a>
+          <a class="btn btn-sm" href="${activePdfUrl}" target="_blank" rel="noopener">Abrir em nova aba</a>
+        </div>
+      `);
+    }
+
+    /* ============================================================
+       DEFAULT DATA & OFFICIAL EFOMM GRADING RULES
+       ============================================================ */
+    const DEFAULT_GRADE_RULES = `• Quantidade de provas (NORMAM-102/DPC): disciplinas com mais de 30h têm pelo menos 2 provas (P1 e P2); disciplinas de até 30h podem ter avaliação única.
+• Composição da nota: o padrão é média aritmética simples entre as provas, mas o professor pode incluir trabalhos ou pesos específicos (configure clicando em "⚙ Avaliações" em cada disciplina).
+• Aprovação direta: média final da disciplina ≥ 6,0.
+• Prova Final (PF / Recuperação): média entre 3,0 e 5,9. Para aprovar, é necessário Média + PF ≥ 12 (média ≥ 6,0). A nota da PF serve apenas para aprovação e não entra para subir a classificação/antiguidade.
+• Reprovação direta: média abaixo de 3,0 (sem direito à PF).
+• Média do Semestre: média aritmética simples das médias finais das disciplinas.`;
+
+    function buildSub(id, title, chips) {
+      return { id, title, done: false, chips: chips.map((c, i) => ({ id: id + '_c' + i, text: c, done: false })), links: '', pdfs: [], note: '' };
+    }
+
+    function getDefaultState() {
+      return {
+        currentSem: 1,
+        activeTab: 'passadico',
+        categoryFilter: 'Todas',
+        openDisciplines: { 'CAL-1': true },
+        openBizu: {},
+        rulesExpanded: false,
+        gradeRulesText: DEFAULT_GRADE_RULES,
+        semesters: [
+          {
+            id: 1, label: '1º Semestre', cycle: 'Ciclo Básico',
+            disciplines: [
+              {
+                code: 'CAL-1', name: 'Cálculo I', professor: '', category: 'Exatas', hours: 80,
+                topics: [
+                  { id: 'cal1_t1', title: 'Funções e Limites', subtopics: [
+                    buildSub('cal1_s1', 'Revisão de Funções', ['Domínio e imagem', 'Funções trigonométricas', 'Exponenciais e logarítmicas', 'Funções inversas']),
+                    buildSub('cal1_s2', 'Limites', ['Definição intuitiva e formal', 'Limites laterais', 'Limites no infinito', 'Limites fundamentais e indeterminações']),
+                    buildSub('cal1_s3', 'Continuidade', ['Continuidade em um ponto e intervalos', 'Teorema do Valor Intermediário'])
+                  ]},
+                  { id: 'cal1_t2', title: 'Derivadas e Aplicações', subtopics: [
+                    buildSub('cal1_s4', 'Conceito e Regras', ['Definição geométrica e física', 'Regra do produto e quociente', 'Regra da cadeia', 'Derivação implícita e ordem superior']),
+                    buildSub('cal1_s5', 'Análise de Funções', ['Teorema de Rolle e TVM', "Regra de L'Hôpital", 'Máximos, mínimos e inflexão', 'Esboço de gráficos']),
+                    buildSub('cal1_s6', 'Problemas Práticos', ['Taxas relacionadas', 'Otimização aplicada'])
+                  ]},
+                  { id: 'cal1_t3', title: 'Integrais de Uma Variável', subtopics: [
+                    buildSub('cal1_s7', 'Integral Indefinida e Definida', ['Primitivas', 'Somas de Riemann', 'Teorema Fundamental do Cálculo']),
+                    buildSub('cal1_s8', 'Técnicas de Integração', ['Substituição simples', 'Integração por partes', 'Substituição trigonométrica', 'Frações parciais']),
+                    buildSub('cal1_s9', 'Aplicações', ['Áreas entre curvas', 'Volumes de revolução', 'Comprimento de arco', 'Integrais impróprias'])
+                  ]}
+                ]
+              },
+              {
+                code: 'ALI-1', name: 'Álgebra Linear', professor: '', category: 'Exatas', hours: 50,
+                topics: [
+                  { id: 'ali1_t1', title: 'Matrizes, Determinantes e Sistemas', subtopics: [
+                    buildSub('ali1_s1', 'Álgebra Matricial', ['Tipos de matrizes', 'Operações e transposta', 'Matriz inversa']),
+                    buildSub('ali1_s2', 'Determinantes', ['Propriedades', 'Teorema de Laplace', 'Regra de Sarrus e invertibilidade']),
+                    buildSub('ali1_s3', 'Sistemas Lineares', ['Gauss-Jordan', 'Posto e nulidade', 'Classificação SPD/SPI/SI'])
+                  ]},
+                  { id: 'ali1_t2', title: 'Vetores e Espaços Vetoriais', subtopics: [
+                    buildSub('ali1_s4', 'Álgebra Vetorial', ['Operações em R² e R³', 'Produto escalar', 'Produto vetorial e misto']),
+                    buildSub('ali1_s5', 'Espaços e Subespaços', ['Combinação linear', 'LI e LD', 'Base, dimensão e mudança de base'])
+                  ]},
+                  { id: 'ali1_t3', title: 'Transformações e Diagonalização', subtopics: [
+                    buildSub('ali1_s6', 'Transformações Lineares', ['Núcleo e imagem', 'Teorema do núcleo e imagem', 'Representação matricial']),
+                    buildSub('ali1_s7', 'Autovalores e Ortogonalidade', ['Polinômio característico', 'Autovetores e diagonalização', 'Gram-Schmidt'])
+                  ]}
+                ]
+              },
+              {
+                code: 'PES-1', name: 'Probabilidade e Estatística', professor: '', category: 'Exatas', hours: 40,
+                topics: [
+                  { id: 'pes1_t1', title: 'Estatística Descritiva', subtopics: [
+                    buildSub('pes1_s1', 'Organização de Dados', ['Variáveis qualitativas/quantitativas', 'Tabelas de frequência', 'Histogramas e gráficos']),
+                    buildSub('pes1_s2', 'Medidas Resumo', ['Média, mediana e moda', 'Variância e desvio-padrão', 'Quartis e percentis'])
+                  ]},
+                  { id: 'pes1_t2', title: 'Teoria da Probabilidade', subtopics: [
+                    buildSub('pes1_s3', 'Fundamentos', ['Espaço amostral e eventos', 'Probabilidade condicional', 'Independência']),
+                    buildSub('pes1_s4', 'Teoremas', ['Regra do produto', 'Probabilidade total', 'Teorema de Bayes'])
+                  ]},
+                  { id: 'pes1_t3', title: 'Variáveis Aleatórias e Distribuições', subtopics: [
+                    buildSub('pes1_s5', 'Modelos Clássicos', ['Binomial e Poisson', 'Exponencial e Normal (Z)', 'Uso de tabelas estatísticas']),
+                    buildSub('pes1_s6', 'Noções de Inferência', ['Amostragem', 'Intervalos de confiança', 'Regressão linear simples'])
+                  ]}
+                ]
+              },
+              {
+                code: 'QUI-1', name: 'Química I', professor: '', category: 'Exatas', hours: 50,
+                topics: [
+                  { id: 'qui1_t1', title: 'Matéria e Ligações', subtopics: [
+                    buildSub('qui1_s1', 'Estrutura Atômica', ['Modelos atômicos', 'Números quânticos', 'Propriedades periódicas']),
+                    buildSub('qui1_s2', 'Ligações e Interações', ['Iônica, covalente e metálica', 'Geometria e polaridade', 'Forças intermoleculares'])
+                  ]},
+                  { id: 'qui1_t2', title: 'Cálculos Químicos e Soluções', subtopics: [
+                    buildSub('qui1_s3', 'Estequiometria', ['Mol e massa molar', 'Reagente limitante', 'Pureza e rendimento']),
+                    buildSub('qui1_s4', 'Soluções e Coligativas', ['Concentrações e diluição', 'Ebulioscopia e crioscopia', 'Osmose na água do mar'])
+                  ]},
+                  { id: 'qui1_t3', title: 'Físico-Química Marítima', subtopics: [
+                    buildSub('qui1_s5', 'Gases e Termoquímica', ['Gases ideais e reais', 'Entalpia e Lei de Hess', 'Poder calorífico']),
+                    buildSub('qui1_s6', 'Cinética e Equilíbrio', ['Velocidade e catalisadores', 'Kc, Kp e Le Chatelier', 'pH, hidrólise e tampão'])
+                  ]}
+                ]
+              },
+              {
+                code: 'ARQ-1', name: 'Arquitetura Naval I', professor: '', category: 'Naval', hours: 40,
+                topics: [
+                  { id: 'arq1_t1', title: 'Nomenclatura e Classificação', subtopics: [
+                    buildSub('arq1_s1', 'Definições e Corpos do Navio', ['Tipos de embarcações', 'Proa, popa, BE e BB', 'Obras vivas e obras mortas'])
+                  ]},
+                  { id: 'arq1_t2', title: 'Dimensões e Medidas', subtopics: [
+                    buildSub('arq1_s2', 'Dimensões Principais', ['LOA e LBP', 'Boca, pontal e calado', 'Borda-livre e trim']),
+                    buildSub('arq1_s3', 'Pesos e Volumes', ['Deslocamento leve/carregado', 'Deadweight (DWT)', 'Arqueação bruta e líquida'])
+                  ]},
+                  { id: 'arq1_t3', title: 'Estrutura e Compartimentos', subtopics: [
+                    buildSub('arq1_s4', 'Esqueleto Estrutural', ['Quilha, cavernas e vaus', 'Longarinas e chapeamento', 'Sistemas transversal/longitudinal']),
+                    buildSub('arq1_s5', 'Compartimentagem e Acessórios', ['Anteparas estanques e duplo-fundo', 'Escotilhas e escovém', 'Leme, hélice e embarcações miúdas'])
+                  ]}
+                ]
+              },
+              {
+                code: 'IMM-1', name: 'Introdução à Marinha Mercante', professor: '', category: 'Naval', hours: 50,
+                topics: [
+                  { id: 'imm1_t1', title: 'Estrutura Institucional', subtopics: [
+                    buildSub('imm1_s1', 'Autoridade Marítima e IMO', ['DPC, Capitanias e EPM', 'Organização da IMO e OIT', 'Sociedades classificadoras'])
+                  ]},
+                  { id: 'imm1_t2', title: 'Carreira e Frota', subtopics: [
+                    buildSub('imm1_s2', 'Seções e Hierarquia', ['Convés, Máquinas, Câmara e Saúde', 'Progressão até CLC', 'CIR e certificados STCW']),
+                    buildSub('imm1_s3', 'Navios e Navegação', ['Tipos de navios mercantes', 'Longo curso, cabotagem e offshore'])
+                  ]}
+                ]
+              },
+              {
+                code: 'POR-1', name: 'Português Instrumental', professor: '', category: 'Contínuas', hours: 60,
+                topics: [
+                  { id: 'por1_t1', title: 'Leitura e Norma Culta', subtopics: [
+                    buildSub('por1_s1', 'Interpretação Técnica', ['Tese e inferência', 'Coesão e coerência', 'Vocabulário marítimo']),
+                    buildSub('por1_s2', 'Sintaxe Aplicada', ['Concordância e regência', 'Crase e pontuação'])
+                  ]},
+                  { id: 'por1_t2', title: 'Redação Oficial a Bordo', subtopics: [
+                    buildSub('por1_s3', 'Documentos Profissionais', ['Relatórios técnicos e ofícios', 'Notas de protesto', 'Diário de Navegação'])
+                  ]}
+                ]
+              },
+              {
+                code: 'INF-1', name: 'Informática', professor: '', category: 'Exatas', hours: 70,
+                topics: [
+                  { id: 'inf1_t1', title: 'Sistemas e Planilhas', subtopics: [
+                    buildSub('inf1_s1', 'Produtividade e Relatórios', ['Sistemas operacionais e nuvem', 'Formatação técnica']),
+                    buildSub('inf1_s2', 'Planilhas Aplicadas', ['Funções lógicas e estatísticas', 'Tabelas dinâmicas e gráficos', 'Macros básicas'])
+                  ]},
+                  { id: 'inf1_t2', title: 'Lógica de Programação', subtopics: [
+                    buildSub('inf1_s3', 'Algoritmos', ['Variáveis e condicionais', 'Laços de repetição', 'Vetores, matrizes e funções'])
+                  ]}
+                ]
+              },
+              {
+                code: 'RIT-1', name: 'Relações Interpessoais', professor: '', category: 'Naval', hours: 40,
+                topics: [
+                  { id: 'rit1_t1', title: 'Comunicação e Liderança a Bordo', subtopics: [
+                    buildSub('rit1_s1', 'Trabalho em Equipe', ['Escuta ativa e feedback', 'Equipes multiculturais', 'Ambiente de confinamento']),
+                    buildSub('rit1_s2', 'Liderança e Conflitos', ['Estilos de liderança', 'Gestão de conflitos e estresse', 'Fadiga e saúde mental no mar'])
+                  ]}
+                ]
+              },
+              {
+                code: 'EPS-1', name: 'Primeiros Socorros Elementares', professor: '', category: 'Segurança', hours: 20,
+                topics: [
+                  { id: 'eps1_t1', title: 'Suporte Básico e Traumas', subtopics: [
+                    buildSub('eps1_s1', 'Avaliação e RCP', ['Triagem ABCDE e sinais vitais', 'RCP e uso de DEA', 'Manobra de Heimlich']),
+                    buildSub('eps1_s2', 'Traumas e Transporte', ['Hemorragias e choque', 'Queimaduras e fraturas', 'Hipotermia e remoção a bordo'])
+                  ]}
+                ]
+              },
+              {
+                code: 'SEG-1', name: 'Segurança do Trabalho', professor: '', category: 'Segurança', hours: 30,
+                topics: [
+                  { id: 'seg1_t1', title: 'Normas e Fainas Críticas', subtopics: [
+                    buildSub('seg1_s1', 'NR-30 e Gestão de Riscos', ['NR-30 Aquaviário', 'APR e Permissão de Trabalho', 'Investigação de acidentes']),
+                    buildSub('seg1_s2', 'EPIs e Alto Risco', ['EPI e EPC', 'Espaços confinados e altura', 'Trabalho a quente e LOTO'])
+                  ]}
+                ]
+              },
+              {
+                code: 'TSP-1', name: 'Técnicas de Sobrevivência Pessoal', professor: '', category: 'Segurança', hours: 20,
+                topics: [
+                  { id: 'tsp1_t1', title: 'Abandono e Salvatagem', subtopics: [
+                    buildSub('tsp1_s1', 'Emergências e Equipamentos', ['Tabela Mestra e alarmes', 'Coletes, boias e roupas de imersão', 'Balsas infláveis e baleeiras']),
+                    buildSub('tsp1_s2', 'Sobrevivência e Sinalização', ['Posição HELP e hipotermia', 'Rotina na balsa', 'Pirotécnicos, EPIRB e SART'])
+                  ]}
+                ]
+              },
+              {
+                code: 'ING-1', name: 'Inglês I', professor: '', category: 'Contínuas', hours: 80,
+                topics: [
+                  { id: 'ing1_t1', title: 'Base Comunicativa e Náutica', subtopics: [
+                    buildSub('ing1_s1', 'Estruturas Gramaticais', ['Tempos simples e contínuos', 'Modais básicos', 'Preposições e perguntas']),
+                    buildSub('ing1_s2', 'Vocabulário Náutico Inicial', ['Alfabeto fonético internacional', 'Partes do navio e cargos', 'Listening e conversação'])
+                  ]}
+                ]
+              },
+              {
+                code: 'EDF-1', name: 'Educação Física I', professor: '', category: 'Contínuas', hours: 40,
+                topics: [
+                  { id: 'edf1_t1', title: 'TAF e Meio Líquido', subtopics: [
+                    buildSub('edf1_s1', 'Condicionamento Físico', ['Corrida de fundo', 'Flexões, abdominais e barra']),
+                    buildSub('edf1_s2', 'Natação Utilitária', ['Técnica básica e respiração', 'Flutuação e adaptação aquática'])
+                  ]}
+                ]
+              },
+              {
+                code: 'FMN-1', name: 'Formação Militar Naval I', professor: '', category: 'Contínuas', hours: 40,
+                topics: [
+                  { id: 'fmn1_t1', title: 'Regulamentos e Arte Marinheira', subtopics: [
+                    buildSub('fmn1_s1', 'Vida Militar', ['Hierarquia e disciplina', 'Continências e postos', 'Regulamento da EFOMM']),
+                    buildSub('fmn1_s2', 'Tradições e Marinharia', ['Ordem unida e cerimonial', 'Cabos, nós, voltas e falcaças'])
+                  ]}
+                ]
+              }
+            ]
+          },
+          {
+            id: 2, label: '2º Semestre', cycle: 'Ciclo Básico',
+            disciplines: [
+              { code: 'CAL-2', name: 'Cálculo II', professor: '', category: 'Exatas', hours: 60, topics: [] },
+              { code: 'CAN-1', name: 'Cálculo Numérico', professor: '', category: 'Exatas', hours: 50, topics: [] },
+              { code: 'FIS-1', name: 'Física I', professor: '', category: 'Exatas', hours: 80, topics: [] },
+              { code: 'FIS-2', name: 'Física II', professor: '', category: 'Exatas', hours: 70, topics: [] },
+              { code: 'QUI-2', name: 'Química II', professor: '', category: 'Exatas', hours: 50, topics: [] },
+              { code: 'ARQ-2', name: 'Arquitetura Naval II', professor: '', category: 'Naval', hours: 50, topics: [] },
+              { code: 'MEP-1', name: 'Metodologia da Pesquisa', professor: '', category: 'Contínuas', hours: 40, topics: [] },
+              { code: 'LEG-1', name: 'Legislação Marítima e Ambiental', professor: '', category: 'Naval', hours: 50, topics: [] },
+              { code: 'CPN-1', name: 'Conscientização de Proteção do Navio', professor: '', category: 'Segurança', hours: 12, topics: [] },
+              { code: 'PCP-1', name: 'Prevenção e Controle da Poluição', professor: '', category: 'Segurança', hours: 20, topics: [] },
+              { code: 'PCI-1', name: 'Prevenção e Combate a Incêndio', professor: '', category: 'Segurança', hours: 20, topics: [] },
+              { code: 'EPSM-1', name: 'Primeiros Socorros Médicos', professor: '', category: 'Segurança', hours: 40, topics: [] },
+              { code: 'ING-2', name: 'Inglês II', professor: '', category: 'Contínuas', hours: 80, topics: [] },
+              { code: 'EDF-2', name: 'Educação Física II', professor: '', category: 'Contínuas', hours: 40, topics: [] },
+              { code: 'FMN-2', name: 'Formação Militar Naval II', professor: '', category: 'Contínuas', hours: 40, topics: [] }
+            ]
+          },
+          {
+            id: 3, label: '3º Semestre', cycle: 'Náutica',
+            disciplines: [
+              { code: 'CAL-3', name: 'Cálculo Avançado', professor: '', category: 'Exatas', hours: 70, topics: [] },
+              { code: 'FIS-3', name: 'Física III', professor: '', category: 'Exatas', hours: 80, topics: [] },
+              { code: 'EST-1', name: 'Estabilidade I', professor: '', category: 'Naval', hours: 80, topics: [] },
+              { code: 'NAV-1', name: 'Navegação Estimada e Costeira', professor: '', category: 'Naval', hours: 80, topics: [] },
+              { code: 'MET-1', name: 'Meteorologia', professor: '', category: 'Naval', hours: 50, topics: [] },
+              { code: 'ECO-1', name: 'Introdução à Economia', professor: '', category: 'Naval', hours: 50, topics: [] },
+              { code: 'HID-1', name: 'Hidrodinâmica do Navio', professor: '', category: 'Naval', hours: 70, topics: [] },
+              { code: 'ING-3', name: 'Inglês III', professor: '', category: 'Contínuas', hours: 80, topics: [] },
+              { code: 'EDF-3', name: 'Educação Física III', professor: '', category: 'Contínuas', hours: 40, topics: [] },
+              { code: 'FMN-3', name: 'Formação Militar Naval III', professor: '', category: 'Contínuas', hours: 40, topics: [] }
+            ]
+          },
+          {
+            id: 4, label: '4º Semestre', cycle: 'Náutica',
+            disciplines: [
+              { code: 'EST-2', name: 'Estabilidade II', professor: '', category: 'Naval', hours: 70, topics: [] },
+              { code: 'TEO-1', name: 'Trigonometria Esférica e Ortodromia', professor: '', category: 'Naval', hours: 70, topics: [] },
+              { code: 'MAN-1', name: 'Manobra do Navio', professor: '', category: 'Naval', hours: 60, topics: [] },
+              { code: 'ADM-1', name: 'Administração Aplicada a Navio', professor: '', category: 'Naval', hours: 62, topics: [] },
+              { code: 'ELT-1', name: 'Eletrônica', professor: '', category: 'Exatas', hours: 60, topics: [] },
+              { code: 'SPA-1', name: 'Sistemas de Propulsão e Auxiliares', professor: '', category: 'Naval', hours: 60, topics: [] },
+              { code: 'OCF-1', name: 'Oceanografia Física', professor: '', category: 'Naval', hours: 30, topics: [] },
+              { code: 'PER-1', name: 'Embarcações de Sobrevivência (EPES)', professor: '', category: 'Segurança', hours: 40, topics: [] },
+              { code: 'CIA-1', name: 'Avançado de Combate a Incêndio (ECIA)', professor: '', category: 'Segurança', hours: 40, topics: [] },
+              { code: 'ING-4', name: 'Inglês IV', professor: '', category: 'Contínuas', hours: 80, topics: [] },
+              { code: 'EDF-4', name: 'Educação Física IV', professor: '', category: 'Contínuas', hours: 40, topics: [] },
+              { code: 'FMN-4', name: 'Formação Militar Naval IV', professor: '', category: 'Contínuas', hours: 40, topics: [] }
+            ]
+          },
+          {
+            id: 5, label: '5º Semestre', cycle: 'Náutica',
+            disciplines: [
+              { code: 'TTM-1', name: 'Técnica de Transporte Marítimo I (EOCA)', professor: '', category: 'Naval', hours: 90, topics: [] },
+              { code: 'ETM-1', name: 'Economia do Transporte Marítimo', professor: '', category: 'Naval', hours: 80, topics: [] },
+              { code: 'NAV-3', name: 'Navegação Eletrônica (EARP)', professor: '', category: 'Naval', hours: 80, topics: [] },
+              { code: 'AUT-1', name: 'Automação Aplicada ao Navio', professor: '', category: 'Exatas', hours: 70, topics: [] },
+              { code: 'TEL-1', name: 'Telecomunicações', professor: '', category: 'Exatas', hours: 60, topics: [] },
+              { code: 'DIR-1', name: 'Direito Comercial Marítimo', professor: '', category: 'Naval', hours: 40, topics: [] },
+              { code: 'TBS-1', name: 'Técnica de Busca e Salvamento', professor: '', category: 'Segurança', hours: 30, topics: [] },
+              { code: 'PRN-1', name: 'Oficial de Proteção do Navio (EOPN)', professor: '', category: 'Segurança', hours: 20, topics: [] },
+              { code: 'NEO', name: 'Conhecimentos Básicos de Offshore', professor: '', category: 'Naval', hours: 30, topics: [] },
+              { code: 'ING-5', name: 'Inglês Técnico V', professor: '', category: 'Contínuas', hours: 60, topics: [] },
+              { code: 'EDF-5', name: 'Educação Física V', professor: '', category: 'Contínuas', hours: 40, topics: [] },
+              { code: 'FMN-5', name: 'Formação Militar Naval V', professor: '', category: 'Contínuas', hours: 40, topics: [] }
+            ]
+          },
+          {
+            id: 6, label: '6º Semestre', cycle: 'Náutica',
+            disciplines: [
+              { code: 'TTM-2', name: 'Técnica do Transporte Marítimo II (EBPQ/EBGL)', professor: '', category: 'Naval', hours: 90, topics: [] },
+              { code: 'NAV-2', name: 'Navegação Astronômica', professor: '', category: 'Naval', hours: 80, topics: [] },
+              { code: 'PRM-1', name: 'Prática de Manobra do Navio', professor: '', category: 'Naval', hours: 50, topics: [] },
+              { code: 'PRP-1', name: 'Prática de Procedimentos do Passadiço', professor: '', category: 'Naval', hours: 50, topics: [] },
+              { code: 'OCE', name: 'Operação de Carta Eletrônica (ECDIS)', professor: '', category: 'Naval', hours: 53, topics: [] },
+              { code: 'ROG-1', name: 'Radioperador Geral I', professor: '', category: 'Naval', hours: 50, topics: [] },
+              { code: 'ROG-2', name: 'Radioperador Geral II', professor: '', category: 'Naval', hours: 30, topics: [] },
+              { code: 'PEM-1', name: 'Procedimentos de Emergência', professor: '', category: 'Segurança', hours: 40, topics: [] },
+              { code: 'DIR-2', name: 'Direito Internacional Público Marítimo', professor: '', category: 'Naval', hours: 40, topics: [] },
+              { code: 'ING-6', name: 'Inglês Técnico VI', professor: '', category: 'Contínuas', hours: 60, topics: [] },
+              { code: 'EDF-6', name: 'Educação Física VI', professor: '', category: 'Contínuas', hours: 40, topics: [] },
+              { code: 'FMN-6', name: 'Formação Militar Naval VI', professor: '', category: 'Contínuas', hours: 40, topics: [] }
+            ]
+          }
+        ],
+        exams: [
+          {
+            id: 'ex_demo_1', semId: 1, discCode: 'CAL-1',
+            title: 'P1 — Cálculo I (Limites e Derivadas)', type: 'P1', period: '2025.1',
+            professor: 'Prof. Ricardo Mendes', status: 'refazer', score: '6.5 / 10', timeSpent: '1h 50m',
+            bizu: "Sempre cai 1 questão pesada de taxa relacionada e 1 de esboço de gráfico com L'Hôpital.",
+            topics: ['Funções e Limites', 'Derivadas e Aplicações'],
+            stmtLink: '', stmtPdf: null, solLink: '', solPdf: null
+          },
+          {
+            id: 'ex_demo_2', semId: 1, discCode: 'ALI-1',
+            title: 'Lista 01 — Sistemas Lineares e Determinantes', type: 'Lista', period: '2026.1',
+            professor: 'Profa. Camila Costa', status: 'andamento', score: '8/15 questões', timeSpent: '1h 10m',
+            bizu: 'Atenção nas questões de discussão de sistema (SPD/SPI/SI) com parâmetro k.',
+            topics: ['Matrizes, Determinantes e Sistemas'],
+            stmtLink: '', stmtPdf: null, solLink: '', solPdf: null
+          }
+        ],
+        grades: {},
+        timetable: [
+          { id: 'cls_1', day: 0, start: '08:00', end: '09:40', title: 'CAL-1 • Cálculo I', room: 'Sala 102', color: 'cyan' },
+          { id: 'cls_2', day: 0, start: '10:00', end: '11:40', title: 'ARQ-1 • Arquitetura Naval I', room: 'Sala 104', color: 'emerald' },
+          { id: 'cls_3', day: 2, start: '08:00', end: '09:40', title: 'ALI-1 • Álgebra Linear', room: 'Sala 102', color: 'blue' },
+          { id: 'cls_4', day: 4, start: '13:30', end: '15:10', title: 'ING-1 • Inglês I', room: 'Lab. Idiomas', color: 'amber' }
+        ],
+        agenda: [
+          { id: 'ag1', title: 'P1 — Cálculo I', disc: 'CAL-1', date: '2026-12-05', type: 'Prova' },
+          { id: 'ag2', title: 'Entrega Lista 01 — Álgebra Linear', disc: 'ALI-1', date: '2026-12-08', type: 'Lista' }
+        ]
+      };
+    }
+
+    const STORAGE_KEY = 'missao_efomm_v6';
+    let state = loadState();
+    let devMode = false;
+    let examTypeFilter = 'Todas';
+    let saveTimer = null;
+    let resizeTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('missao_efomm_v5') || localStorage.getItem('missao_efomm_v4');
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultState();
+        if (!parsed.exams) parsed.exams = def.exams;
+        if (!parsed.timetable) parsed.timetable = def.timetable;
+        if (!parsed.grades) parsed.grades = {};
+        if (!parsed.gradeRulesText) parsed.gradeRulesText = DEFAULT_GRADE_RULES;
+        return parsed;
+      } catch {
+        return getDefaultState();
+      }
+    }
+
+    function saveState(immediate = false) {
+      if (saveTimer) clearTimeout(saveTimer);
+      if (immediate) { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); return; }
+      saveTimer = setTimeout(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }, 250);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function getCurrentSem() {
+      return state.semesters.find(s => s.id === state.currentSem) || state.semesters[0];
+    }
+
+    function getDiscipline(semId, code) {
+      const sem = state.semesters.find(s => s.id === semId);
+      return sem ? sem.disciplines.find(d => d.code === code) : null;
+    }
+
+    /* ============================================================
+       NAVIGATION
+       ============================================================ */
+    const NAV_ITEMS = [
+      { id: 'passadico', label: 'Início', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>' },
+      { id: 'arvore', label: 'Assuntos', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>' },
+      { id: 'provas', label: 'Materiais', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="9" y1="11" x2="13" y2="11"/></svg>' },
+      { id: 'notas', label: 'Notas', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>' },
+      { id: 'agenda', label: 'Agenda', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>' }
+    ];
+
+    function renderNavs() {
+      const html = NAV_ITEMS.map(item => `
+        <button class="nav-btn ${state.activeTab === item.id ? 'active' : ''}" onclick="switchTab('${item.id}')">
+          ${item.icon}<span>${item.label}</span>
+        </button>
+      `).join('');
+      document.getElementById('bottomNav').innerHTML = html;
+      document.getElementById('sidebarNav').innerHTML = html;
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      renderNavs();
+      if (tabId === 'passadico') renderPassadico();
+      if (tabId === 'arvore') renderArvore();
+      if (tabId === 'provas') { populateExamDiscFilter(); renderExams(); }
+      if (tabId === 'notas') renderNotas();
+      if (tabId === 'agenda') renderAgenda();
+    }
+
+    function toggleDevMode() {
+      devMode = !devMode;
+      document.body.classList.toggle('dev-mode', devMode);
+      document.getElementById('btnDevTop').classList.toggle('active', devMode);
+      const sideBtn = document.getElementById('btnDevSide');
+      sideBtn.classList.toggle('active', devMode);
+      sideBtn.textContent = devMode ? 'MODO DEV: ON' : 'MODO DEV: OFF';
+      if (state.activeTab === 'arvore') requestAnimationFrame(updateOpenRails);
+    }
+
+    /* ============================================================
+       TAB 1: INÍCIO
+       ============================================================ */
+    const TT_DAYS = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+    const TT_DAYS_FULL = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+
+    function renderPassadico() {
+      const now = new Date();
+      const hr = now.getHours();
+      const greet = hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite';
+      const sem = getCurrentSem();
+      const refazerExams = state.exams.filter(e => e.semId === sem.id && e.status === 'refazer');
+      const nextEvents = [...state.agenda].sort((a,b) => a.date.localeCompare(b.date)).slice(0, 4);
+
+      const jsDay = now.getDay();
+      const ttDayIdx = jsDay === 0 ? -1 : jsDay - 1;
+      const todayClasses = ttDayIdx >= 0
+        ? (state.timetable || []).filter(c => Number(c.day) === ttDayIdx).sort((a,b) => a.start.localeCompare(b.start))
+        : [];
+      const dayLabel = jsDay === 0 ? 'Domingo' : TT_DAYS_FULL[ttDayIdx];
+
+      document.getElementById('passadicoContent').innerHTML = `
+        <div class="card" style="margin-bottom:14px;">
+          <div style="font-size:11.5px; color:var(--cyan); text-transform:uppercase; letter-spacing:0.12em;">Missão EFOMM • ${escapeHtml(sem.label)}</div>
+          <div style="font-family:'Orbitron',sans-serif; font-size:22px; font-weight:800; margin-top:4px;">${greet}, Venâncio</div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="card">
+            <div class="section-title">
+              <span>Aulas de Hoje (${dayLabel})</span>
+              <button class="btn btn-sm" onclick="switchTab('agenda')">Cronograma</button>
+            </div>
+            ${jsDay === 0 ? `
+              <div class="empty-state" style="padding:14px;">Domingo — sem aulas regulares no cronograma.</div>
+            ` : todayClasses.length ? todayClasses.map(cls => `
+              <div class="attachment-item" style="margin-bottom:8px; border-left:3px solid var(--cyan-bright);">
+                <div style="min-width:0;">
+                  <div style="font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(cls.title)}</div>
+                  ${cls.room ? `<div style="font-size:11px; color:var(--text-dim);">${escapeHtml(cls.room)}</div>` : ''}
+                </div>
+                <span class="badge">${escapeHtml(cls.start)} – ${escapeHtml(cls.end)}</span>
+              </div>
+            `).join('') : `
+              <div class="empty-state" style="padding:14px;">Nenhuma aula cadastrada para ${dayLabel}.</div>
+            `}
+          </div>
+
+          <div class="card">
+            <div class="section-title">
+              <span>Próximas Provas & Entregas</span>
+              <button class="btn btn-sm" onclick="switchTab('agenda')">Ver Agenda</button>
+            </div>
+            ${nextEvents.length ? nextEvents.map(ev => {
+              const days = Math.ceil((new Date(ev.date + 'T12:00:00') - new Date()) / 86400000);
+              return `
+                <div class="attachment-item" style="margin-bottom:8px;">
+                  <div>
+                    <div style="font-weight:600; color:#fff;">${escapeHtml(ev.title)}</div>
+                    <div style="font-size:11px; color:var(--text-dim);">${escapeHtml(ev.disc)} • ${ev.date} • ${escapeHtml(ev.type || 'Prova')}</div>
+                  </div>
+                  <span class="badge ${days <= 3 ? 'rose' : 'amber'}">${days >= 0 ? `D-${days}` : 'Passou'}</span>
+                </div>
+              `;
+            }).join('') : `<div class="empty-state" style="padding:14px;">Sem eventos cadastrados na Agenda.</div>`}
+          </div>
+
+          <div class="card">
+            <div class="section-title">
+              <span>Radar: Materiais para Refazer</span>
+              <span class="badge amber">${refazerExams.length}</span>
+            </div>
+            ${refazerExams.length ? refazerExams.map(ex => `
+              <div class="attachment-item" style="margin-bottom:8px; border-color:rgba(245,158,11,0.35);">
+                <div style="min-width:0;">
+                  <div style="font-weight:700; color:#fde68a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(ex.title)}</div>
+                  <div style="font-size:11px; color:var(--text-dim);">${escapeHtml(ex.discCode)} • ${escapeHtml(ex.professor || ex.period)}</div>
+                </div>
+                <button class="btn btn-sm btn-amber" onclick="jumpToExams('${escapeHtml(ex.discCode)}')">Abrir</button>
+              </div>
+            `).join('') : `<div class="empty-state" style="padding:14px;">Nenhum material marcado como <b>Refazer</b> neste semestre.</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    /* ============================================================
+       TAB 2: ASSUNTOS
+       ============================================================ */
+    function countSubtopics(disc) {
+      let total = 0, done = 0;
+      disc.topics.forEach(t => t.subtopics.forEach(s => { total++; if (s.done) done++; }));
+      return { total, done, pct: total ? Math.round((done / total) * 100) : 0 };
+    }
+
+    function renderSemHero() {
+      const sem = getCurrentSem();
+      let totalSub = 0, doneSub = 0, totalHours = 0, doneDiscs = 0;
+      sem.disciplines.forEach(d => {
+        totalHours += Number(d.hours || 0);
+        const c = countSubtopics(d);
+        totalSub += c.total; doneSub += c.done;
+        if (c.total > 0 && c.done === c.total) doneDiscs++;
+      });
+      const semPct = totalSub ? Math.round((doneSub / totalSub) * 100) : 0;
+
+      document.getElementById('semHero').innerHTML = `
+        <div class="sem-hero-top">
+          <div>
+            <span class="badge">${escapeHtml(sem.cycle)}</span>
+            <div class="sem-title">${escapeHtml(sem.label)}</div>
+          </div>
+          <div>
+            <div class="sem-pct">${semPct}%</div>
+            <div style="font-size:11px; color:var(--text-dim); text-align:right; margin-top:3px;">${totalHours}h totais</div>
+          </div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${semPct}%"></div></div>
+        <div class="sem-meta">
+          <span>${doneSub}/${totalSub} subtópicos</span>
+          <span>${doneDiscs}/${sem.disciplines.length} disciplinas</span>
+        </div>
+      `;
+    }
+
+    function renderArvore() {
+      const sem = getCurrentSem();
+      document.getElementById('semesterPills').innerHTML = state.semesters.map(s => `
+        <button class="pill ${s.id === sem.id ? 'active' : ''}" onclick="selectSemester(${s.id})">${s.label}</button>
+      `).join('');
+
+      renderSemHero();
+
+      const cats = ['Todas', 'Exatas', 'Naval', 'Segurança', 'Contínuas', 'Pendentes'];
+      document.getElementById('categoryPills').innerHTML = cats.map(c => `
+        <button class="pill ${state.categoryFilter === c ? 'active' : ''}" onclick="setCategoryFilter('${c}')">${c}</button>
+      `).join('');
+
+      const filtered = sem.disciplines.filter(d => {
+        if (state.categoryFilter === 'Todas') return true;
+        if (state.categoryFilter === 'Pendentes') {
+          const c = countSubtopics(d);
+          return c.total === 0 || c.done < c.total;
+        }
+        return d.category === state.categoryFilter;
+      });
+
+      const grid = document.getElementById('disciplinesGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="card empty-state">Nenhuma disciplina neste filtro.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(d => renderDisciplineCardHtml(sem.id, d)).join('');
+      requestAnimationFrame(updateOpenRails);
+    }
+
+    function renderDisciplineCardHtml(semId, d) {
+      const c = countSubtopics(d);
+      const isOpen = !!state.openDisciplines[d.code];
+      const examCount = state.exams.filter(e => e.semId === semId && e.discCode === d.code).length;
+      const refazerCount = state.exams.filter(e => e.semId === semId && e.discCode === d.code && e.status === 'refazer').length;
+
+      const bodyHtml = isOpen ? `
+        <div class="disc-body">
+          ${d.topics.length ? d.topics.map((t, ti) => renderTopicBlock(d.code, t, ti)).join('') : `
+            <div class="empty-state" style="padding:18px 8px;">
+              Sem tópicos cadastrados ainda.<br/>
+              <span style="font-size:11.5px;">Ative o <b>MODO DEV</b> para adicionar a ementa desta disciplina.</span>
+            </div>
+          `}
+          <div style="margin-top:12px;">
+            <button class="btn btn-sm btn-amber dev-only" onclick="openTopicModal('${escapeHtml(d.code)}')">+ Novo Tópico</button>
+          </div>
+        </div>
+      ` : '';
+
+      return `
+        <div class="card disc-card ${isOpen ? 'open' : ''} ${c.pct === 100 && c.total > 0 ? 'completed' : ''}" data-disc="${escapeHtml(d.code)}">
+          <div class="disc-header" onclick="toggleDiscipline('${escapeHtml(d.code)}')">
+            <div class="disc-header-row">
+              <div class="disc-badges">
+                <span class="badge">${escapeHtml(d.code)}</span>
+                <span class="badge slate">${escapeHtml(d.category)}</span>
+                <span style="font-size:11px; color:var(--text-dim);">${d.hours}h</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="disc-pct-lbl" style="font-family:'Orbitron',sans-serif; font-size:13px; color:${c.pct===100?'var(--cyan-bright)':'var(--text)'};">${c.pct}%</span>
+                <span style="font-size:12px; color:var(--text-dim);">${isOpen ? '▲' : '▼'}</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="disc-name">${escapeHtml(d.name)}</div>
+              <button class="prof-inline-btn" onclick="event.stopPropagation(); openProfessorModal('${escapeHtml(d.code)}')" title="Definir ou editar professor">
+                ${d.professor ? `👤 ${escapeHtml(d.professor)} <span style="opacity:0.6;">✎</span>` : `+ Adicionar professor`}
+              </button>
+            </div>
+
+            <div class="progress-bar"><div class="progress-fill disc-prog-fill" style="width:${c.pct}%"></div></div>
+
+            <div class="disc-actions-row">
+              <span class="disc-sub-lbl" style="font-size:11.5px; color:var(--text-dim);">${c.done}/${c.total} subtópicos</span>
+              <div style="display:flex; align-items:center; gap:6px;" onclick="event.stopPropagation()">
+                <button class="btn-exam-shortcut" onclick="jumpToExams('${escapeHtml(d.code)}')">
+                  Materiais (${examCount})${refazerCount ? ` • <span style="color:#fcd34d">${refazerCount} refazer</span>` : ''}
+                </button>
+                <button class="btn btn-sm btn-amber dev-only" onclick="openDisciplineModal('${escapeHtml(d.code)}')">✎</button>
+                <button class="btn btn-sm btn-danger dev-only" onclick="deleteDiscipline('${escapeHtml(d.code)}')">✕</button>
+              </div>
+            </div>
+          </div>
+          ${bodyHtml}
+        </div>
+      `;
+    }
+
+    function openProfessorModal(discCode) {
+      const d = getDiscipline(state.currentSem, discCode);
+      if (!d) return;
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">Professor — ${escapeHtml(d.code)}</div>
+          <button class="btn btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <div class="form-group">
+          <label>Nome do Professor (${escapeHtml(d.name)})</label>
+          <input class="input" id="mProfName" value="${escapeHtml(d.professor || '')}" placeholder="Ex: Prof. Ricardo Mendes" autofocus />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button class="btn" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-primary" onclick="saveProfessorModal('${escapeHtml(discCode)}')">Salvar</button>
+        </div>
+      `);
+    }
+
+    function saveProfessorModal(discCode) {
+      const d = getDiscipline(state.currentSem, discCode);
+      if (!d) return;
+      d.professor = document.getElementById('mProfName').value.trim();
+      saveState(true);
+      closeModal();
+      rerenderDisciplineCard(discCode);
+    }
+
+    function renderTopicBlock(discCode, topic, tIdx) {
+      const doneCount = topic.subtopics.filter(s => s.done).length;
+      return `
+        <div class="topic-block" data-topic-id="${topic.id}">
+          <div class="topic-head">
+            <div class="topic-title-wrap">
+              <div class="topic-num">${tIdx + 1}</div>
+              <div class="topic-title">${escapeHtml(topic.title)}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="topic-count-lbl" style="font-size:11px; color:var(--text-dim);">${doneCount}/${topic.subtopics.length}</span>
+              <button class="btn btn-sm btn-amber dev-only" onclick="openSubtopicModal('${escapeHtml(discCode)}','${topic.id}')">+ Sub</button>
+              <button class="btn btn-sm dev-only" onclick="openTopicModal('${escapeHtml(discCode)}','${topic.id}')">✎</button>
+              <button class="btn btn-sm btn-danger dev-only" onclick="deleteTopic('${escapeHtml(discCode)}','${topic.id}')">✕</button>
+            </div>
+          </div>
+
+          <div class="circuit-list" data-circuit="${topic.id}">
+            <div class="circuit-rail-bg"></div>
+            <div class="circuit-rail-active"></div>
+            ${topic.subtopics.map(sub => renderSubtopicNode(discCode, topic.id, sub)).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function parseLinksList(raw) {
+      return (raw || '').split('\n').map(l => l.trim()).filter(Boolean).map(line => {
+        if (line.includes('|')) {
+          const [t, ...rest] = line.split('|');
+          const url = rest.join('|').trim();
+          return { title: t.trim() || url, url: /^https?:\/\//i.test(url) ? url : 'https://' + url };
+        }
+        return { title: line.replace(/^https?:\/\//i, ''), url: /^https?:\/\//i.test(line) ? line : 'https://' + line };
+      });
+    }
+
+    function renderSubtopicNode(discCode, topicId, sub) {
+      const chipsDone = sub.chips.filter(c => c.done).length;
+      const isBizuOpen = !!state.openBizu[sub.id];
+      const parsedLinks = parseLinksList(sub.links);
+      const pdfs = sub.pdfs || [];
+      const attachCount = parsedLinks.length + pdfs.length + (sub.note && sub.note.trim() ? 1 : 0);
+
+      return `
+        <div class="subtopic-node ${sub.done ? 'done' : ''}" data-sub-id="${sub.id}">
+          <div class="node-dot"></div>
+          <div class="node-branch"></div>
+
+          <div class="subtopic-top">
+            <div class="subtopic-left">
+              <button class="check-btn ${sub.done ? 'checked' : ''}" id="chk_${sub.id}" onclick="toggleSubtopic('${escapeHtml(discCode)}','${topicId}','${sub.id}')">✓</button>
+              <div class="subtopic-title">${escapeHtml(sub.title)}</div>
+            </div>
+            <div class="subtopic-right">
+              <span class="chip-count" id="cc_${sub.id}">${chipsDone}/${sub.chips.length}</span>
+              <button class="clip-btn ${attachCount ? 'has-data' : ''}" title="Bizus, Links e PDFs" onclick="toggleBizu('${escapeHtml(discCode)}','${topicId}','${sub.id}')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                ${attachCount ? `<span class="clip-badge">${attachCount}</span>` : ''}
+              </button>
+              <button class="btn btn-sm dev-only" onclick="openSubtopicModal('${escapeHtml(discCode)}','${topicId}','${sub.id}')">✎</button>
+              <button class="btn btn-sm btn-danger dev-only" onclick="deleteSubtopic('${escapeHtml(discCode)}','${topicId}','${sub.id}')">✕</button>
+            </div>
+          </div>
+
+          <div class="chips-wrap">
+            ${sub.chips.map(ch => `
+              <span class="sub-chip ${ch.done ? 'done' : ''}" data-chip-id="${ch.id}" onclick="toggleChip('${escapeHtml(discCode)}','${topicId}','${sub.id}','${ch.id}')">
+                ${escapeHtml(ch.text)}
+              </span>
+            `).join('')}
+            <button class="btn btn-sm btn-amber dev-only" style="padding:2px 8px; font-size:10.5px;" onclick="openChipsModal('${escapeHtml(discCode)}','${topicId}','${sub.id}')">✎ Chips</button>
+          </div>
+
+          ${isBizuOpen ? `
+            <div class="bizu-drawer">
+              <div>
+                <div class="bizu-label">Links de Estudo (1 por linha • use Título | URL)</div>
+                <textarea class="textarea" id="links_${sub.id}" placeholder="Ex: Aula Limites | https://youtube.com/...">${escapeHtml(sub.links || '')}</textarea>
+                ${parsedLinks.length ? `
+                  <div class="link-cards">
+                    ${parsedLinks.map((lk, idx) => `
+                      <div class="attachment-item">
+                        <a href="${escapeHtml(lk.url)}" target="_blank" rel="noopener">↗ ${escapeHtml(lk.title)}</a>
+                        <button class="btn btn-sm btn-danger" style="padding:2px 7px;" onclick="removeSubLink('${escapeHtml(discCode)}','${topicId}','${sub.id}',${idx})">✕</button>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+
+              <div>
+                <div class="bizu-label">PDFs Anexados (Offline)</div>
+                <input type="file" accept="application/pdf" multiple id="pdfin_${sub.id}" style="display:none" onchange="uploadSubPdfs(event,'${escapeHtml(discCode)}','${topicId}','${sub.id}')" />
+                <button class="btn btn-sm" onclick="document.getElementById('pdfin_${sub.id}').click()">+ Anexar PDF(s)</button>
+                ${pdfs.length ? `
+                  <div class="pdf-cards">
+                    ${pdfs.map(p => `
+                      <div class="attachment-item">
+                        <button class="attachment-link-btn" onclick="openPdfViewer('${p.id}')">📄 ${escapeHtml(p.name)}</button>
+                        <button class="btn btn-sm btn-danger" style="padding:2px 7px;" onclick="removeSubPdf('${escapeHtml(discCode)}','${topicId}','${sub.id}','${p.id}')">✕</button>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+
+              <div>
+                <div class="bizu-label">Bizu / Anotações</div>
+                <textarea class="textarea" id="note_${sub.id}" placeholder="Fórmulas, dicas do professor...">${escapeHtml(sub.note || '')}</textarea>
+              </div>
+
+              <div style="display:flex; justify-content:flex-end;">
+                <button class="btn btn-primary btn-sm" onclick="saveBizu('${escapeHtml(discCode)}','${topicId}','${sub.id}')">Salvar Bizu</button>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function updateOpenRails() {
+      const lists = Array.from(document.querySelectorAll('.disc-card.open .circuit-list'));
+      if (!lists.length) return;
+      const measurements = lists.map(list => {
+        const activeRail = list.querySelector('.circuit-rail-active');
+        const doneNodes = list.querySelectorAll('.subtopic-node.done');
+        if (!activeRail || !doneNodes.length) return { activeRail, height: 0 };
+        const dot = doneNodes[doneNodes.length - 1].querySelector('.node-dot');
+        const h = Math.max(0, (dot.getBoundingClientRect().top + 4) - list.getBoundingClientRect().top);
+        return { activeRail, height: h };
+      });
+      measurements.forEach(m => { if (m.activeRail) m.activeRail.style.height = m.height + 'px'; });
+    }
+
+    function updateSingleRail(topicId) {
+      const list = document.querySelector(`.circuit-list[data-circuit="${topicId}"]`);
+      if (!list) return;
+      const activeRail = list.querySelector('.circuit-rail-active');
+      const doneNodes = list.querySelectorAll('.subtopic-node.done');
+      if (!activeRail) return;
+      if (!doneNodes.length) { activeRail.style.height = '0px'; return; }
+      const dot = doneNodes[doneNodes.length - 1].querySelector('.node-dot');
+      const h = Math.max(0, (dot.getBoundingClientRect().top + 4) - list.getBoundingClientRect().top);
+      activeRail.style.height = h + 'px';
+    }
+
+    function fireEnergyPulse(topicId, subId) {
+      const list = document.querySelector(`.circuit-list[data-circuit="${topicId}"]`);
+      const node = document.querySelector(`.subtopic-node[data-sub-id="${subId}"]`);
+      if (!list || !node) return;
+      const dot = node.querySelector('.node-dot');
+      const dist = Math.max(20, (dot.getBoundingClientRect().top + 4) - list.getBoundingClientRect().top - 14);
+      const pulse = document.createElement('div');
+      pulse.className = 'energy-pulse';
+      pulse.style.setProperty('--pulse-dist', dist + 'px');
+      list.appendChild(pulse);
+      setTimeout(() => pulse.remove(), 520);
+
+      const chk = document.getElementById('chk_' + subId);
+      if (chk) { chk.classList.add('ripple'); setTimeout(() => chk.classList.remove('ripple'), 520); }
+    }
+
+    function syncDisciplineUI(discCode, topicId, sub) {
+      const d = getDiscipline(state.currentSem, discCode);
+      if (!d) return;
+      const c = countSubtopics(d);
+      const card = document.querySelector(`.disc-card[data-disc="${CSS.escape(discCode)}"]`);
+      if (card) {
+        card.classList.toggle('completed', c.pct === 100 && c.total > 0);
+        const pctLbl = card.querySelector('.disc-pct-lbl');
+        if (pctLbl) { pctLbl.textContent = c.pct + '%'; pctLbl.style.color = c.pct === 100 ? 'var(--cyan-bright)' : 'var(--text)'; }
+        const progFill = card.querySelector('.disc-prog-fill');
+        if (progFill) progFill.style.width = c.pct + '%';
+        const subLbl = card.querySelector('.disc-sub-lbl');
+        if (subLbl) subLbl.textContent = `${c.done}/${c.total} subtópicos`;
+      }
+      const t = d.topics.find(x => x.id === topicId);
+      if (t) {
+        const tEl = document.querySelector(`.topic-block[data-topic-id="${topicId}"] .topic-count-lbl`);
+        if (tEl) tEl.textContent = `${t.subtopics.filter(s => s.done).length}/${t.subtopics.length}`;
+      }
+      const node = document.querySelector(`.subtopic-node[data-sub-id="${sub.id}"]`);
+      if (node) {
+        node.classList.toggle('done', sub.done);
+        const chk = document.getElementById('chk_' + sub.id);
+        if (chk) chk.classList.toggle('checked', sub.done);
+        const cc = document.getElementById('cc_' + sub.id);
+        if (cc) cc.textContent = `${sub.chips.filter(x => x.done).length}/${sub.chips.length}`;
+        sub.chips.forEach(ch => {
+          const el = node.querySelector(`.sub-chip[data-chip-id="${ch.id}"]`);
+          if (el) el.classList.toggle('done', ch.done);
+        });
+      }
+      renderSemHero();
+      updateSingleRail(topicId);
+    }
+
+    function rerenderDisciplineCard(discCode) {
+      const sem = getCurrentSem();
+      const d = getDiscipline(sem.id, discCode);
+      const oldCard = document.querySelector(`.disc-card[data-disc="${CSS.escape(discCode)}"]`);
+      if (!d || !oldCard) { renderArvore(); return; }
+      const temp = document.createElement('div');
+      temp.innerHTML = renderDisciplineCardHtml(sem.id, d).trim();
+      oldCard.replaceWith(temp.firstElementChild);
+      if (state.openDisciplines[discCode]) requestAnimationFrame(updateOpenRails);
+    }
+
+    function selectSemester(id) { state.currentSem = id; saveState(); renderArvore(); }
+    function setCategoryFilter(cat) { state.categoryFilter = cat; saveState(); renderArvore(); }
+    function toggleDiscipline(code) { state.openDisciplines[code] = !state.openDisciplines[code]; saveState(); rerenderDisciplineCard(code); }
+    function toggleBizu(discCode, topicId, subId) { state.openBizu[subId] = !state.openBizu[subId]; saveState(); rerenderDisciplineCard(discCode); }
+
+    function findSubtopic(discCode, topicId, subId) {
+      const d = getDiscipline(state.currentSem, discCode);
+      const t = d?.topics.find(x => x.id === topicId);
+      return t?.subtopics.find(s => s.id === subId) || null;
+    }
+
+    function toggleSubtopic(discCode, topicId, subId) {
+      const sub = findSubtopic(discCode, topicId, subId);
+      if (!sub) return;
+      sub.done = !sub.done;
+      sub.chips.forEach(c => c.done = sub.done);
+      saveState();
+      syncDisciplineUI(discCode, topicId, sub);
+      if (sub.done) fireEnergyPulse(topicId, subId);
+    }
+
+    function toggleChip(discCode, topicId, subId, chipId) {
+      const sub = findSubtopic(discCode, topicId, subId);
+      if (!sub) return;
+      const ch = sub.chips.find(c => c.id === chipId);
+      if (!ch) return;
+      const wasDone = sub.done;
+      ch.done = !ch.done;
+      sub.done = sub.chips.length > 0 && sub.chips.every(c => c.done);
+      saveState();
+      syncDisciplineUI(discCode, topicId, sub);
+      if (!wasDone && sub.done) fireEnergyPulse(topicId, subId);
+    }
+
+    function saveBizu(discCode, topicId, subId) {
+      const sub = findSubtopic(discCode, topicId, subId);
+      if (!sub) return;
+      sub.links = document.getElementById('links_' + subId).value;
+      sub.note = document.getElementById('note_' + subId).value;
+      saveState(true);
+      rerenderDisciplineCard(discCode);
+    }
+
+    function removeSubLink(discCode, topicId, subId, idx) {
+      const sub = findSubtopic(discCode, topicId, subId);
+      if (!sub) return;
+      const lines = (sub.links || '').split('\n').filter(l => l.trim());
+      lines.splice(idx, 1);
+      sub.links = lines.join('\n');
+      saveState(true);
+      rerenderDisciplineCard(discCode);
+    }
+
+    async function uploadSubPdfs(event, discCode, topicId, subId) {
+      const files = Array.from(event.target.files || []);
+      const sub = findSubtopic(discCode, topicId, subId);
+      if (!sub || !files.length) return;
+      sub.pdfs = sub.pdfs || [];
+      for (const f of files) {
+        const meta = await savePdfToDB(f);
+        sub.pdfs.push(meta);
+      }
+      saveState(true);
+      rerenderDisciplineCard(discCode);
+    }
+
+    async function removeSubPdf(discCode, topicId, subId, pdfId) {
+      const sub = findSubtopic(discCode, topicId, subId);
+      if (!sub) return;
+      sub.pdfs = (sub.pdfs || []).filter(p => p.id !== pdfId);
+      await deletePdfFromDB(pdfId);
+      saveState(true);
+      rerenderDisciplineCard(discCode);
+    }
+
+    /* ============================================================
+       TAB 3: MATERIAIS
+       ============================================================ */
+    function jumpToExams(discCode) {
+      switchTab('provas');
+      document.getElementById('exFilterDisc').value = discCode;
+      examTypeFilter = 'Todas';
+      renderExams();
+    }
+
+    function populateExamDiscFilter() {
+      const sem = getCurrentSem();
+      document.getElementById('matSemLabel').textContent = sem.label;
+      const discSel = document.getElementById('exFilterDisc');
+      const prevDisc = discSel.value || 'all';
+      discSel.innerHTML = `<option value="all">Disciplina: Todas</option>` +
+        sem.disciplines.map(d => `<option value="${escapeHtml(d.code)}">${escapeHtml(d.code)} — ${escapeHtml(d.name)}</option>`).join('');
+      if ([...discSel.options].some(o => o.value === prevDisc)) discSel.value = prevDisc;
+    }
+
+    function setExamTypeFilter(type) { examTypeFilter = type; renderExams(); }
+
+    function renderExams() {
+      const sem = getCurrentSem();
+      const types = ['Todas', 'P1', 'P2', 'PF / Rec', 'Lista'];
+      document.getElementById('examTypePills').innerHTML = types.map(t => `
+        <button class="pill ${examTypeFilter === t ? 'active' : ''}" onclick="setExamTypeFilter('${t}')">${t}</button>
+      `).join('');
+
+      const discVal = document.getElementById('exFilterDisc').value;
+      const stVal = document.getElementById('exFilterStatus').value;
+      const q = (document.getElementById('exFilterSearch').value || '').trim().toLowerCase();
+
+      const filtered = state.exams.filter(e => {
+        if (e.semId !== sem.id) return false;
+        if (discVal !== 'all' && e.discCode !== discVal) return false;
+        if (examTypeFilter !== 'Todas' && e.type !== examTypeFilter) return false;
+        if (stVal !== 'all' && e.status !== stVal) return false;
+        if (q) {
+          const hay = `${e.title} ${e.professor} ${e.period} ${e.discCode} ${e.bizu} ${(e.topics||[]).join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const grid = document.getElementById('examsGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">Nenhum material encontrado no ${sem.label}.<br/><br/><button class="btn btn-primary btn-sm" onclick="openExamModal()">+ Cadastrar Prova ou Lista</button></div>`;
+        return;
+      }
+
+      const statusLabels = { pendente: 'Pendente', andamento: 'Em andamento', refazer: 'Refazer', dominada: 'Dominada' };
+
+      grid.innerHTML = filtered.map(ex => {
+        const disc = getDiscipline(ex.semId, ex.discCode);
+        const typeBadgeClass = ex.type === 'PF / Rec' ? 'rose' : ex.type === 'Lista' ? 'emerald' : '';
+        return `
+          <div class="card exam-card st-${ex.status}">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                <span class="badge ${typeBadgeClass}">${escapeHtml(ex.type)}</span>
+                <span class="badge slate">${escapeHtml(ex.discCode)}</span>
+                ${ex.period ? `<span class="badge">${escapeHtml(ex.period)}</span>` : ''}
+              </div>
+              <div style="display:flex; gap:5px;">
+                <button class="btn btn-sm" onclick="openExamModal('${ex.id}')">✎</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteExam('${ex.id}')">✕</button>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:15px; font-weight:700; color:#fff;">${escapeHtml(ex.title)}</div>
+              <div style="font-size:12px; color:var(--text-dim); margin-top:2px;">
+                ${disc ? escapeHtml(disc.name) : escapeHtml(ex.discCode)}${ex.professor ? ` • <b>${escapeHtml(ex.professor)}</b>` : ''}
+              </div>
+            </div>
+
+            <div class="status-pills">
+              ${['pendente', 'andamento', 'refazer', 'dominada'].map(st => `
+                <button class="st-btn st-${st} ${ex.status === st ? 'active' : ''}" onclick="setExamStatus('${ex.id}','${st}')">${statusLabels[st]}</button>
+              `).join('')}
+            </div>
+
+            <div class="exam-slots">
+              <div class="slot-box">
+                <div class="slot-title">1. Enunciado (Em branco)</div>
+                ${ex.stmtPdf ? `<button class="attachment-link-btn" onclick="openPdfViewer('${ex.stmtPdf.id}')">📄 ${escapeHtml(ex.stmtPdf.name)}</button>` : ''}
+                ${ex.stmtLink ? `<a href="${escapeHtml(/^https?:\/\//i.test(ex.stmtLink)?ex.stmtLink:'https://'+ex.stmtLink)}" target="_blank" rel="noopener" style="color:var(--cyan-bright); font-size:12px; font-weight:600; text-decoration:none;">↗ Abrir link</a>` : ''}
+                ${!ex.stmtPdf && !ex.stmtLink ? `<span style="font-size:11.5px; color:var(--text-dim);">Sem arquivo</span>` : ''}
+              </div>
+              <div class="slot-box">
+                <div class="slot-title">2. Gabarito / Resolução</div>
+                ${ex.solPdf ? `<button class="attachment-link-btn" onclick="openPdfViewer('${ex.solPdf.id}')">✅ ${escapeHtml(ex.solPdf.name)}</button>` : ''}
+                ${ex.solLink ? `<a href="${escapeHtml(/^https?:\/\//i.test(ex.solLink)?ex.solLink:'https://'+ex.solLink)}" target="_blank" rel="noopener" style="color:var(--emerald); font-size:12px; font-weight:600; text-decoration:none;">↗ Abrir gabarito</a>` : ''}
+                ${!ex.solPdf && !ex.solLink ? `<span style="font-size:11.5px; color:var(--text-dim);">Sem gabarito</span>` : ''}
+              </div>
+            </div>
+
+            ${(ex.score || ex.timeSpent) ? `
+              <div style="display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:#cbd5e1;">
+                ${ex.score ? `<span>🎯 Desempenho: <b>${escapeHtml(ex.score)}</b></span>` : ''}
+                ${ex.timeSpent ? `<span>⏱ Tempo: <b>${escapeHtml(ex.timeSpent)}</b></span>` : ''}
+              </div>
+            ` : ''}
+
+            ${ex.bizu ? `
+              <div style="padding:8px 10px; border-radius:9px; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.24); font-size:12px; color:#fef3c7; line-height:1.4;">
+                <b style="color:#fcd34d;">Bizu da Prova:</b> ${escapeHtml(ex.bizu)}
+              </div>
+            ` : ''}
+
+            ${(ex.topics && ex.topics.length) ? `
+              <div style="display:flex; flex-wrap:wrap; gap:5px;">
+                ${ex.topics.map(t => `<span class="badge slate" style="font-weight:500;"># ${escapeHtml(t)}</span>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setExamStatus(id, status) {
+      const ex = state.exams.find(e => e.id === id);
+      if (!ex) return;
+      ex.status = status;
+      saveState();
+      renderExams();
+    }
+
+    async function deleteExam(id) {
+      const ex = state.exams.find(e => e.id === id);
+      if (!ex) return;
+      if (ex.stmtPdf) await deletePdfFromDB(ex.stmtPdf.id);
+      if (ex.solPdf) await deletePdfFromDB(ex.solPdf.id);
+      state.exams = state.exams.filter(e => e.id !== id);
+      saveState(true);
+      renderExams();
+    }
+
+    function openExamModal(editId) {
+      const ex = editId ? state.exams.find(e => e.id === editId) : null;
+      const sem = getCurrentSem();
+      const discCode = ex ? ex.discCode : (sem.disciplines[0]?.code || '');
+      const initialDisc = getDiscipline(sem.id, discCode);
+      const defaultProf = ex ? (ex.professor || '') : (initialDisc?.professor || '');
+
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">${ex ? 'Editar Material' : `Novo Material (${sem.label})`}</div>
+          <button class="btn btn-sm" onclick="closeModal()">✕</button>
+        </div>
+
+        <div class="form-group">
+          <label>Disciplina</label>
+          <select class="select" id="mExDisc" onchange="onModalExamDiscChange(${!ex})">
+            ${sem.disciplines.map(d => `<option value="${escapeHtml(d.code)}" ${d.code===discCode?'selected':''}>${escapeHtml(d.code)} — ${escapeHtml(d.name)}</option>`).join('')}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Título da Prova ou Lista</label>
+          <input class="input" id="mExTitle" value="${escapeHtml(ex?.title || '')}" placeholder="Ex: P1 — Cálculo I (Limites e Derivadas)" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Tipo</label>
+            <select class="select" id="mExType">
+              ${['P1','P2','PF / Rec','Lista'].map(t => `<option value="${t}" ${ex?.type===t?'selected':''}>${t}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Ano / Período</label>
+            <input class="input" id="mExPeriod" value="${escapeHtml(ex?.period || '2026.1')}" placeholder="Ex: 2025.2" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Professor</label>
+            <input class="input" id="mExProf" value="${escapeHtml(defaultProf)}" placeholder="Preenchido automaticamente" />
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select class="select" id="mExStatus">
+              <option value="pendente" ${ex?.status==='pendente'?'selected':''}>Pendente</option>
+              <option value="andamento" ${ex?.status==='andamento'?'selected':''}>Em andamento</option>
+              <option value="refazer" ${ex?.status==='refazer'?'selected':''}>Refazer</option>
+              <option value="dominada" ${ex?.status==='dominada'?'selected':''}>Dominada</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group"><label>Nota / Acertos (opcional)</label><input class="input" id="mExScore" value="${escapeHtml(ex?.score || '')}" placeholder="Ex: 7.5 / 10" /></div>
+          <div class="form-group"><label>Tempo gasto (opcional)</label><input class="input" id="mExTime" value="${escapeHtml(ex?.timeSpent || '')}" placeholder="Ex: 1h 40m" /></div>
+        </div>
+
+        <div class="slot-box">
+          <div class="slot-title">Slot 1 — Enunciado (Prova/Lista em branco)</div>
+          <input class="input" id="mExStmtLink" value="${escapeHtml(ex?.stmtLink || '')}" placeholder="Link do Drive / site (opcional)" />
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <input type="file" id="mExStmtPdf" accept="application/pdf" style="font-size:11.5px; color:var(--text-dim);" />
+            ${ex?.stmtPdf ? `<span class="badge emerald">PDF atual salvo</span>` : ''}
+          </div>
+        </div>
+
+        <div class="slot-box">
+          <div class="slot-title">Slot 2 — Gabarito / Resolução</div>
+          <input class="input" id="mExSolLink" value="${escapeHtml(ex?.solLink || '')}" placeholder="Link do gabarito (opcional)" />
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <input type="file" id="mExSolPdf" accept="application/pdf" style="font-size:11.5px; color:var(--text-dim);" />
+            ${ex?.solPdf ? `<span class="badge emerald">PDF atual salvo</span>` : ''}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Bizu da Prova (Padrão do Professor)</label>
+          <textarea class="textarea" id="mExBizu" placeholder="O que sempre cai, pegadinhas...">${escapeHtml(ex?.bizu || '')}</textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Tópicos da Árvore cobertos</label>
+          <div id="mExTopicChips" style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:4px;"></div>
+          <input class="input" id="mExTopics" value="${escapeHtml((ex?.topics || []).join(', '))}" placeholder="Ex: Funções e Limites, Derivadas e Aplicações" />
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+          <button class="btn" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-primary" onclick="saveExamModal('${editId || ''}')">Salvar Material</button>
+        </div>
+      `);
+
+      updateModalExamTopics();
+    }
+
+    function onModalExamDiscChange(autoFillProf) {
+      updateModalExamTopics();
+      if (autoFillProf) {
+        const d = getDiscipline(state.currentSem, document.getElementById('mExDisc').value);
+        if (d && d.professor) document.getElementById('mExProf').value = d.professor;
+      }
+    }
+
+    function updateModalExamTopics() {
+      const code = document.getElementById('mExDisc').value;
+      const d = getDiscipline(state.currentSem, code);
+      const wrap = document.getElementById('mExTopicChips');
+      if (!d || !d.topics.length) { wrap.innerHTML = ''; return; }
+      wrap.innerHTML = d.topics.map(t => `
+        <button type="button" class="btn btn-sm" style="padding:3px 8px; font-size:11px;" onclick="appendExamTopic('${escapeHtml(t.title)}')">+ ${escapeHtml(t.title)}</button>
+      `).join('');
+    }
+
+    function appendExamTopic(topicTitle) {
+      const inp = document.getElementById('mExTopics');
+      const list = inp.value.split(',').map(x => x.trim()).filter(Boolean);
+      if (!list.includes(topicTitle)) list.push(topicTitle);
+      inp.value = list.join(', ');
+    }
+
+    async function saveExamModal(editId) {
+      const title = document.getElementById('mExTitle').value.trim();
+      if (!title) return;
+
+      const existing = editId ? state.exams.find(e => e.id === editId) : null;
+      const stmtFile = document.getElementById('mExStmtPdf').files[0];
+      const solFile = document.getElementById('mExSolPdf').files[0];
+
+      let stmtPdf = existing?.stmtPdf || null;
+      let solPdf = existing?.solPdf || null;
+      if (stmtFile) { if (stmtPdf) await deletePdfFromDB(stmtPdf.id); stmtPdf = await savePdfToDB(stmtFile); }
+      if (solFile) { if (solPdf) await deletePdfFromDB(solPdf.id); solPdf = await savePdfToDB(solFile); }
+
+      const payload = {
+        id: existing ? existing.id : 'ex_' + Date.now(),
+        semId: state.currentSem,
+        discCode: document.getElementById('mExDisc').value,
+        title,
+        type: document.getElementById('mExType').value,
+        period: document.getElementById('mExPeriod').value.trim(),
+        professor: document.getElementById('mExProf').value.trim(),
+        status: document.getElementById('mExStatus').value,
+        score: document.getElementById('mExScore').value.trim(),
+        timeSpent: document.getElementById('mExTime').value.trim(),
+        bizu: document.getElementById('mExBizu').value.trim(),
+        topics: document.getElementById('mExTopics').value.split(',').map(x => x.trim()).filter(Boolean),
+        stmtLink: document.getElementById('mExStmtLink').value.trim(),
+        stmtPdf,
+        solLink: document.getElementById('mExSolLink').value.trim(),
+        solPdf
+      };
+
+      if (existing) {
+        const idx = state.exams.findIndex(e => e.id === existing.id);
+        state.exams[idx] = payload;
+      } else {
+        state.exams.unshift(payload);
+      }
+      saveState(true);
+      closeModal();
+      renderExams();
+    }
+
+    /* ============================================================
+       TAB 4: NOTAS (OFICIAL EFOMM + AVALIAÇÕES CUSTOM + REGRAS EDITÁVEIS)
+       ============================================================ */
+    function getGradeRecord(disc) {
+      let g = state.grades[disc.code];
+      if (!g) {
+        const defaultItems = Number(disc.hours) <= 30
+          ? [{ id: 'i1', name: 'P1', weight: 1, val: '' }]
+          : [{ id: 'i1', name: 'P1', weight: 1, val: '' }, { id: 'i2', name: 'P2', weight: 1, val: '' }];
+        g = { items: defaultItems, pf: '', pdfs: [] };
+        state.grades[disc.code] = g;
+      } else if (!Array.isArray(g.items)) {
+        // Safe migration from older version
+        const items = [
+          { id: 'i1', name: 'P1', weight: 1, val: g.p1 || '' },
+          { id: 'i2', name: 'P2', weight: 1, val: g.p2 || '' }
+        ];
+        if (g.trab) items.push({ id: 'i3', name: 'Trab', weight: 1, val: g.trab });
+        g = { items, pf: g.pf || '', pdfs: g.pdfs || [] };
+        state.grades[disc.code] = g;
+      }
+      return g;
+    }
+
+    function toggleRulesBox() {
+      state.rulesExpanded = !state.rulesExpanded;
+      saveState();
+      renderNotasRulesBox();
+    }
+
+    function renderNotasRulesBox() {
+      const box = document.getElementById('notasRulesBox');
+      box.innerHTML = `
+        <div class="card rules-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer;" onclick="toggleRulesBox()">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="badge">NORMAM-102</span>
+              <span style="font-size:13px; font-weight:700; color:#fff;">Como funciona o sistema de notas na EFOMM</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;" onclick="event.stopPropagation()">
+              <button class="btn btn-sm" onclick="openEditRulesModal()">✎ Editar</button>
+              <button class="btn btn-sm" onclick="toggleRulesBox()">${state.rulesExpanded ? '▲' : '▼'}</button>
+            </div>
+          </div>
+          ${state.rulesExpanded ? `<div class="rules-body">${escapeHtml(state.gradeRulesText || DEFAULT_GRADE_RULES)}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function openEditRulesModal() {
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">Editar Regras de Avaliação</div>
+          <button class="btn btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <div class="form-group">
+          <label>Texto explicativo (salvo localmente para consulta)</label>
+          <textarea class="textarea" id="mRulesText" style="min-height:180px;">${escapeHtml(state.gradeRulesText || DEFAULT_GRADE_RULES)}</textarea>
+        </div>
+        <div style="display:flex; justify-content:space-between; gap:8px;">
+          <button class="btn btn-sm" onclick="document.getElementById('mRulesText').value = DEFAULT_GRADE_RULES">Restaurar padrão</button>
+          <div style="display:flex; gap:8px;">
+            <button class="btn" onclick="closeModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="saveRulesModal()">Salvar</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveRulesModal() {
+      state.gradeRulesText = document.getElementById('mRulesText').value.trim() || DEFAULT_GRADE_RULES;
+      state.rulesExpanded = true;
+      saveState(true);
+      closeModal();
+      renderNotasRulesBox();
+    }
+
+    function renderNotas() {
+      const sem = getCurrentSem();
+      document.getElementById('notasSemLabel').textContent = sem.label;
+      renderNotasRulesBox();
+
+      let closedAvgs = [];
+
+      const html = sem.disciplines.map(d => {
+        const g = getGradeRecord(d);
+        const items = g.items;
+        const pdfs = g.pdfs || [];
+        const pfVal = parseFloat(g.pf);
+
+        let totalWeight = 0, filledWeight = 0, weightedSum = 0, filledCount = 0;
+        items.forEach(it => {
+          const w = Number(it.weight) > 0 ? Number(it.weight) : 1;
+          totalWeight += w;
+          const v = parseFloat(it.val);
+          if (!isNaN(v)) {
+            filledWeight += w;
+            weightedSum += v * w;
+            filledCount++;
+          }
+        });
+
+        let statusHtml = '<span class="badge slate">Sem notas</span>';
+        let info = 'Lance suas notas para acompanhar a média oficial.';
+        let showPfBox = !isNaN(pfVal);
+        let avg = null;
+
+        if (filledCount > 0 && filledCount < items.length) {
+          const remWeight = totalWeight - filledWeight;
+          const need = Math.max(0, (6.0 * totalWeight - weightedSum) / remWeight);
+          const currentPartial = weightedSum / filledWeight;
+          statusHtml = need > 8.0 ? '<span class="badge rose">Atenção</span>' : '<span class="badge">Em curso</span>';
+          info = need > 10
+            ? `Média parcial: <b>${currentPartial.toFixed(1)}</b>. Já não fecha 6,0 direto (foco em garantir ≥ 3,0 para ir à PF).`
+            : `Média parcial: <b>${currentPartial.toFixed(1)}</b>. Precisa de <b>${need.toFixed(1)}</b> nas avaliações restantes para passar direto.`;
+        } else if (filledCount === items.length && items.length > 0) {
+          avg = weightedSum / totalWeight;
+          closedAvgs.push(avg); // Regimento: PF não altera média de classificação
+
+          if (avg >= 6.0) {
+            statusHtml = `<span class="badge emerald">Aprovado (${avg.toFixed(2)})</span>`;
+            info = `Média <b>${avg.toFixed(2)}</b> — aprovado direto na disciplina!`;
+          } else if (avg < 3.0) {
+            statusHtml = `<span class="badge rose">Reprovado (${avg.toFixed(2)})</span>`;
+            info = `Média <b>${avg.toFixed(2)}</b> (abaixo de 3,0) — reprovação direta, sem direito à PF.`;
+          } else {
+            showPfBox = true;
+            const needPf = Math.max(0, 12.0 - avg);
+            if (isNaN(pfVal)) {
+              statusHtml = `<span class="badge amber">Prova Final (${avg.toFixed(2)})</span>`;
+              info = `Média <b>${avg.toFixed(2)}</b>. Precisa de <b>${needPf.toFixed(1)}</b> na PF (Média + PF ≥ 12).`;
+            } else {
+              const pfFinal = (avg + pfVal) / 2;
+              if (pfFinal >= 6.0) {
+                statusHtml = `<span class="badge emerald">Aprovado na PF</span>`;
+                info = `Média: ${avg.toFixed(2)} • PF: ${pfVal.toFixed(1)} (Aprovado; classificação mantém ${avg.toFixed(2)}).`;
+              } else {
+                statusHtml = `<span class="badge rose">Reprovado na PF</span>`;
+                info = `Média: ${avg.toFixed(2)} • PF: ${pfVal.toFixed(1)} • Resultado: <b>${pfFinal.toFixed(2)}</b> (mínimo 6,0).`;
+              }
+            }
+          }
+        }
+
+        return `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span class="badge">${escapeHtml(d.code)}</span>
+                  <span style="font-size:11px; color:var(--text-dim);">${d.hours}h</span>
+                </div>
+                <div style="font-weight:700; margin-top:4px; color:#fff;">${escapeHtml(d.name)}</div>
+                ${d.professor ? `<div style="font-size:11.5px; color:var(--text-dim); margin-top:2px;">👤 ${escapeHtml(d.professor)}</div>` : ''}
+              </div>
+              <div style="display:flex; flex-direction:column; align-items:flex-end; gap:5px;">
+                ${statusHtml}
+                <button class="btn btn-sm" style="padding:3px 8px; font-size:10.5px;" onclick="openConfigAssessmentsModal('${escapeHtml(d.code)}')">⚙ Avaliações</button>
+              </div>
+            </div>
+
+            <div class="grade-items-grid">
+              ${items.map(it => `
+                <div class="grade-item-box">
+                  <div class="grade-item-lbl">
+                    <span>${escapeHtml(it.name)}</span>
+                    ${Number(it.weight) !== 1 ? `<span style="color:var(--cyan);">p${it.weight}</span>` : ''}
+                  </div>
+                  <input class="input" type="number" step="0.1" min="0" max="10" placeholder="0.0" value="${it.val || ''}" onchange="updateGradeItem('${escapeHtml(d.code)}','${it.id}',this.value)" />
+                </div>
+              `).join('')}
+            </div>
+
+            ${showPfBox ? `
+              <div class="pf-box">
+                <div style="font-size:11.5px; color:#fde68a;"><b>Prova Final (PF)</b><br/><span style="font-size:10.5px; opacity:0.85;">Recuperação</span></div>
+                <input class="input" style="width:82px; text-align:center;" type="number" step="0.1" min="0" max="10" placeholder="PF" value="${g.pf || ''}" onchange="updateGradePf('${escapeHtml(d.code)}',this.value)" />
+              </div>
+            ` : ''}
+
+            <div style="font-size:11.5px; color:var(--text-dim); margin-top:9px; line-height:1.4;">${info}</div>
+
+            <div class="grade-pdfs-wrap">
+              ${pdfs.map(p => `
+                <span class="grade-pdf-pill">
+                  <span class="badge" style="padding:1px 6px; font-size:9.5px;">${escapeHtml(p.label)}</span>
+                  <button class="attachment-link-btn" style="max-width:120px;" onclick="openPdfViewer('${p.id}')">📄 ${escapeHtml(p.name)}</button>
+                  <button style="background:none; border:none; color:#fda4af; cursor:pointer; font-size:11px;" onclick="removeGradePdf('${escapeHtml(d.code)}','${p.id}')">✕</button>
+                </span>
+              `).join('')}
+              <button class="btn btn-sm" onclick="openGradePdfModal('${escapeHtml(d.code)}')">+ Anexar Prova (PDF)</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('notasGrid').innerHTML = html;
+
+      // Semester Simple Arithmetic Average Badge (Art. 147 Regimento)
+      const avgBadge = document.getElementById('notasSemAvgBadge');
+      if (closedAvgs.length) {
+        const semAvg = closedAvgs.reduce((a, b) => a + b, 0) / closedAvgs.length;
+        avgBadge.textContent = `Média Semestre: ${semAvg.toFixed(2)}`;
+        avgBadge.style.display = 'inline-flex';
+      } else {
+        avgBadge.style.display = 'none';
+      }
+    }
+
+    function updateGradeItem(code, itemId, val) {
+      const d = getDiscipline(state.currentSem, code);
+      const g = getGradeRecord(d);
+      const it = g.items.find(x => x.id === itemId);
+      if (it) it.val = val;
+      saveState();
+      renderNotas();
+    }
+
+    function updateGradePf(code, val) {
+      const d = getDiscipline(state.currentSem, code);
+      const g = getGradeRecord(d);
+      g.pf = val;
+      saveState();
+      renderNotas();
+    }
+
+    // Modal to add/remove/reweight exams & assignments per discipline
+    let tempAssessments = [];
+    function openConfigAssessmentsModal(discCode) {
+      const d = getDiscipline(state.currentSem, discCode);
+      const g = getGradeRecord(d);
+      tempAssessments = g.items.map(x => ({ ...x }));
+      renderConfigAssessmentsModal(discCode, d.name);
+    }
+
+    function renderConfigAssessmentsModal(discCode, discName) {
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">Avaliações — ${escapeHtml(discCode)}</div>
+          <button class="btn btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <div style="font-size:12px; color:var(--text-dim);">${escapeHtml(discName)} • Deixe peso <b>1</b> em tudo para média aritmética simples.</div>
+
+        <div id="cfgAssessList" style="display:flex; flex-direction:column; gap:8px;">
+          ${tempAssessments.map((it, idx) => `
+            <div style="display:grid; grid-template-columns:1.5fr 0.7fr auto; gap:8px; align-items:center;">
+              <input class="input" value="${escapeHtml(it.name)}" placeholder="Ex: P1, Trab 1" oninput="tempAssessments[${idx}].name = this.value" />
+              <input class="input" type="number" step="0.5" min="0.5" value="${it.weight}" placeholder="Peso" title="Peso" oninput="tempAssessments[${idx}].weight = Number(this.value) || 1" />
+              <button class="btn btn-sm btn-danger" onclick="removeTempAssessment(${idx},'${escapeHtml(discCode)}','${escapeHtml(discName)}')" ${tempAssessments.length <= 1 ? 'disabled style="opacity:0.4;"' : ''}>✕</button>
+            </div>
+          `).join('')}
+        </div>
+
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-sm" onclick="addTempAssessment('P' + (tempAssessments.length + 1), '${escapeHtml(discCode)}','${escapeHtml(discName)}')">+ Prova</button>
+          <button class="btn btn-sm" onclick="addTempAssessment('Trab', '${escapeHtml(discCode)}','${escapeHtml(discName)}')">+ Trabalho</button>
+          <button class="btn btn-sm" onclick="addTempAssessment('Seminário', '${escapeHtml(discCode)}','${escapeHtml(discName)}')">+ Seminário</button>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+          <button class="btn" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-primary" onclick="saveConfigAssessments('${escapeHtml(discCode)}')">Salvar Avaliações</button>
+        </div>
+      `);
+    }
+
+    function addTempAssessment(defaultName, discCode, discName) {
+      tempAssessments.push({ id: 'i_' + Date.now() + Math.random().toString(36).slice(2,5), name: defaultName, weight: 1, val: '' });
+      renderConfigAssessmentsModal(discCode, discName);
+    }
+
+    function removeTempAssessment(idx, discCode, discName) {
+      if (tempAssessments.length <= 1) return;
+      tempAssessments.splice(idx, 1);
+      renderConfigAssessmentsModal(discCode, discName);
+    }
+
+    function saveConfigAssessments(discCode) {
+      const d = getDiscipline(state.currentSem, discCode);
+      const g = getGradeRecord(d);
+      g.items = tempAssessments.map((x, i) => ({
+        id: x.id,
+        name: (x.name || '').trim() || ('Av ' + (i + 1)),
+        weight: Number(x.weight) > 0 ? Number(x.weight) : 1,
+        val: x.val || ''
+      }));
+      saveState(true);
+      closeModal();
+      renderNotas();
+    }
+
+    function openGradePdfModal(discCode) {
+      const d = getDiscipline(state.currentSem, discCode);
+      const g = getGradeRecord(d);
+      const labelOpts = [...g.items.map(x => x.name), 'PF', 'Rec'].filter((v, i, a) => a.indexOf(v) === i);
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">Anexar Prova — ${escapeHtml(discCode)}</div>
+          <button class="btn btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <div style="font-size:12px; color:var(--text-dim);">${escapeHtml(d?.name || '')}</div>
+        <div class="form-group">
+          <label>Qual avaliação é essa?</label>
+          <select class="select" id="gPdfLabel">
+            ${labelOpts.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Arquivo PDF</label>
+          <input class="input" type="file" id="gPdfFile" accept="application/pdf" />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button class="btn" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-primary" onclick="saveGradePdf('${escapeHtml(discCode)}')">Salvar PDF</button>
+        </div>
+      `);
+    }
+
+    async function saveGradePdf(discCode) {
+      const file = document.getElementById('gPdfFile').files[0];
+      const label = document.getElementById('gPdfLabel').value;
+      if (!file) return;
+      const meta = await savePdfToDB(file);
+      const d = getDiscipline(state.currentSem, discCode);
+      const g = getGradeRecord(d);
+      g.pdfs = g.pdfs || [];
+      g.pdfs.push({ ...meta, label });
+      saveState(true);
+      closeModal();
+      renderNotas();
+    }
+
+    async function removeGradePdf(discCode, pdfId) {
+      const g = state.grades[discCode];
+      if (!g) return;
+      g.pdfs = (g.pdfs || []).filter(p => p.id !== pdfId);
+      await deletePdfFromDB(pdfId);
+      saveState(true);
+      renderNotas();
+    }
+
+    /* ============================================================
+       TAB 5: AGENDA (CRONOGRAMA + CALENDÁRIO TÁTICO)
+       ============================================================ */
+    const TT_START_HOUR = 7;
+    const TT_END_HOUR = 19;
+    const TT_HOUR_PX = 52;
+
+    function timeToMinutes(t) {
+      const [h, m] = String(t || '08:00').split(':').map(Number);
+      return (h || 0) * 60 + (m || 0);
+    }
+
+    function renderAgenda() {
+      const hours = [];
+      for (let h = TT_START_HOUR; h < TT_END_HOUR; h++) hours.push(h);
+      const sortedAgenda = [...state.agenda].sort((a,b) => a.date.localeCompare(b.date));
+
+      document.getElementById('agendaContent').innerHTML = `
+        <div class="card" style="margin-bottom:16px;">
+          <div class="section-title">
+            <span>Cronograma de Aulas</span>
+            <button class="btn btn-primary btn-sm" onclick="openClassModal()">+ Aula</button>
+          </div>
+          <div style="font-size:11.5px; color:var(--text-dim); margin-bottom:10px;">
+            Toque em qualquer horário vazio para adicionar uma aula, ou clique em um bloco para editar/remover.
+          </div>
+
+          <div class="timetable-scroll">
+            <div class="timetable-grid">
+              <div class="tt-corner">HORA</div>
+              ${TT_DAYS.map(d => `<div class="tt-day-head">${d}</div>`).join('')}
+
+              <div class="tt-times-col">
+                ${hours.map(h => `<div class="tt-hour-label">${String(h).padStart(2,'0')}:00</div>`).join('')}
+              </div>
+
+              ${TT_DAYS.map((_, dayIdx) => {
+                const dayClasses = (state.timetable || []).filter(c => Number(c.day) === dayIdx);
+                return `
+                  <div class="tt-day-col">
+                    ${hours.map(h => `
+                      <div class="tt-hour-cell" onclick="openClassModal(null, ${dayIdx}, '${String(h).padStart(2,'0')}:00')"></div>
+                    `).join('')}
+                    ${dayClasses.map(cls => {
+                      const startMin = Math.max(TT_START_HOUR * 60, timeToMinutes(cls.start));
+                      const endMin = Math.min(TT_END_HOUR * 60, Math.max(startMin + 30, timeToMinutes(cls.end)));
+                      const topPx = ((startMin - TT_START_HOUR * 60) / 60) * TT_HOUR_PX;
+                      const heightPx = Math.max(26, ((endMin - startMin) / 60) * TT_HOUR_PX - 2);
+                      return `
+                        <div class="tt-class-block c-${escapeHtml(cls.color || 'cyan')}" style="top:${topPx}px; height:${heightPx}px;" onclick="event.stopPropagation(); openClassModal('${cls.id}')">
+                          <div class="tt-class-title">${escapeHtml(cls.title)}</div>
+                          <div class="tt-class-time">${escapeHtml(cls.start)} – ${escapeHtml(cls.end)}</div>
+                          ${cls.room ? `<div class="tt-class-meta">${escapeHtml(cls.room)}</div>` : ''}
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <span>Calendário Tático (Provas e Entregas)</span>
+            <button class="btn btn-primary btn-sm" onclick="openAgendaModal()">+ Evento</button>
+          </div>
+          ${sortedAgenda.length ? sortedAgenda.map(ev => {
+            const days = Math.ceil((new Date(ev.date + 'T12:00:00') - new Date()) / 86400000);
+            return `
+              <div class="attachment-item" style="margin-bottom:8px;">
+                <div>
+                  <div style="font-weight:600; color:#fff;">${escapeHtml(ev.title)}</div>
+                  <div style="font-size:11px; color:var(--text-dim);">${escapeHtml(ev.disc)} • ${ev.date} • <b>${escapeHtml(ev.type || 'Prova')}</b></div>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <span class="badge ${days <= 3 ? 'rose' : 'amber'}">${days >= 0 ? `D-${days}` : 'Passou'}</span>
+                  <button class="btn btn-sm" onclick="openAgendaModal('${ev.id}')">✎</button>
+                  <button class="btn btn-sm btn-danger" onclick="deleteAgenda('${ev.id}')">✕</button>
+                </div>
+              </div>
+            `;
+          }).join('') : `<div class="empty-state">Nenhum evento no Calendário Tático.</div>`}
+        </div>
+      `;
+    }
+
+    function openClassModal(editId, presetDay, presetStart) {
+      const cls = editId ? (state.timetable || []).find(c => c.id === editId) : null;
+      const day = cls ? cls.day : (presetDay ?? 0);
+      const start = cls ? cls.start : (presetStart || '08:00');
+      const endDefault = presetStart ? `${String(Math.min(19, Number(presetStart.split(':')[0]) + 1)).padStart(2,'0')}:40` : '09:40';
+      const end = cls ? cls.end : endDefault;
+      const color = cls ? cls.color : 'cyan';
+
+      const sem = getCurrentSem();
+      const discDatalist = sem.disciplines.map(d => `<option value="${escapeHtml(d.code)} • ${escapeHtml(d.name)}">`).join('');
+
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">${cls ? 'Editar Aula' : 'Nova Aula no Cronograma'}</div>
+          <button class="btn btn-sm" onclick="closeModal()">✕</button>
+        </div>
+
+        <div class="form-group">
+          <label>Disciplina / Aula</label>
+          <input class="input" id="mClsTitle" list="discSuggestions" value="${escapeHtml(cls?.title || '')}" placeholder="Ex: CAL-1 • Cálculo I" />
+          <datalist id="discSuggestions">${discDatalist}</datalist>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Dia da Semana</label>
+            <select class="select" id="mClsDay">
+              ${TT_DAYS.map((d, i) => `<option value="${i}" ${Number(day)===i?'selected':''}>${d}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Cor do Bloco</label>
+            <select class="select" id="mClsColor">
+              <option value="cyan" ${color==='cyan'?'selected':''}>Ciano (Exatas)</option>
+              <option value="blue" ${color==='blue'?'selected':''}>Azul</option>
+              <option value="emerald" ${color==='emerald'?'selected':''}>Verde (Naval)</option>
+              <option value="amber" ${color==='amber'?'selected':''}>Âmbar (Idiomas/Contínuas)</option>
+              <option value="rose" ${color==='rose'?'selected':''}>Vermelho (Segurança)</option>
+              <option value="violet" ${color==='violet'?'selected':''}>Violeta</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group"><label>Início (07:00–19:00)</label><input class="input" type="time" id="mClsStart" value="${escapeHtml(start)}" /></div>
+          <div class="form-group"><label>Término</label><input class="input" type="time" id="mClsEnd" value="${escapeHtml(end)}" /></div>
+        </div>
+
+        <div class="form-group">
+          <label>Sala / Professor (opcional)</label>
+          <input class="input" id="mClsRoom" value="${escapeHtml(cls?.room || '')}" placeholder="Ex: Sala 102 • Prof. Ricardo" />
+        </div>
+
+        <div style="display:flex; justify-content:space-between; gap:8px; margin-top:4px;">
+          ${cls ? `<button class="btn btn-danger" onclick="deleteClass('${cls.id}')">Excluir</button>` : '<div></div>'}
+          <div style="display:flex; gap:8px;">
+            <button class="btn" onclick="closeModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="saveClassModal('${editId || ''}')">Salvar Aula</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveClassModal(editId) {
+      const title = document.getElementById('mClsTitle').value.trim();
+      const start = document.getElementById('mClsStart').value;
+      const end = document.getElementById('mClsEnd').value;
+      if (!title || !start || !end) return;
+
+      state.timetable = state.timetable || [];
+      const payload = {
+        id: editId || 'cls_' + Date.now(),
+        day: Number(document.getElementById('mClsDay').value),
+        start, end, title,
+        room: document.getElementById('mClsRoom').value.trim(),
+        color: document.getElementById('mClsColor').value
+      };
+
+      if (editId) {
+        const idx = state.timetable.findIndex(c => c.id === editId);
+        if (idx !== -1) state.timetable[idx] = payload;
+      } else {
+        state.timetable.push(payload);
+      }
+      saveState(true); closeModal(); renderAgenda();
+    }
+
+    function deleteClass(id) {
+      state.timetable = (state.timetable || []).filter(c => c.id !== id);
+      saveState(true); closeModal(); renderAgenda();
+    }
+
+    function deleteAgenda(id) {
+      state.agenda = state.agenda.filter(a => a.id !== id);
+      saveState(true); renderAgenda();
+    }
+
+    function openAgendaModal(editId) {
+      const ev = editId ? state.agenda.find(a => a.id === editId) : null;
+      const evTypes = ['Prova', 'Trabalho', 'Lista', 'Seminário', 'Outro'];
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">${ev ? 'Editar Evento' : 'Novo Evento / Prova'}</div>
+          <button class="btn btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <div class="form-group">
+          <label>Título</label>
+          <input class="input" id="agTitle" value="${escapeHtml(ev?.title || '')}" placeholder="Ex: P2 — Arquitetura Naval" />
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Disciplina</label><input class="input" id="agDisc" value="${escapeHtml(ev?.disc || '')}" placeholder="Ex: ARQ-1" /></div>
+          <div class="form-group">
+            <label>Tipo</label>
+            <select class="select" id="agType">
+              ${evTypes.map(t => `<option value="${t}" ${(ev?.type || 'Prova')===t?'selected':''}>${t}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="form-group"><label>Data</label><input class="input" type="date" id="agDate" value="${escapeHtml(ev?.date || '')}" /></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button class="btn" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-primary" onclick="saveAgenda('${editId || ''}')">Salvar</button>
+        </div>
+      `);
+    }
+
+    function saveAgenda(editId) {
+      const title = document.getElementById('agTitle').value.trim();
+      const date = document.getElementById('agDate').value;
+      if (!title || !date) return;
+      const payload = {
+        id: editId || 'ag_' + Date.now(),
+        title,
+        disc: document.getElementById('agDisc').value.trim() || 'GERAL',
+        type: document.getElementById('agType').value,
+        date
+      };
+      if (editId) {
+        const idx = state.agenda.findIndex(a => a.id === editId);
+        if (idx !== -1) state.agenda[idx] = payload;
+      } else {
+        state.agenda.push(payload);
+      }
+      saveState(true); closeModal(); renderAgenda();
+    }
+
+    /* ============================================================
+       MODO DEV — FULL 4-LEVEL CRUD + BACKUP WARNING
+       ============================================================ */
+    function openDisciplineModal(editCode) {
+      const sem = getCurrentSem();
+      const d = editCode ? sem.disciplines.find(x => x.code === editCode) : null;
+      openModal(`
+        <div class="modal-head"><div class="modal-title">${d ? 'Editar Disciplina' : 'Nova Disciplina'}</div><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+        <div class="form-row">
+          <div class="form-group"><label>Sigla</label><input class="input" id="mdCode" value="${escapeHtml(d?.code || '')}" placeholder="Ex: CAL-2" /></div>
+          <div class="form-group"><label>Carga Horária (h)</label><input class="input" type="number" id="mdHours" value="${d?.hours || 60}" /></div>
+        </div>
+        <div class="form-group"><label>Nome</label><input class="input" id="mdName" value="${escapeHtml(d?.name || '')}" placeholder="Ex: Cálculo II" /></div>
+        <div class="form-group"><label>Professor (opcional)</label><input class="input" id="mdProf" value="${escapeHtml(d?.professor || '')}" placeholder="Ex: Prof. Ricardo Mendes" /></div>
+        <div class="form-group">
+          <label>Eixo / Categoria</label>
+          <select class="select" id="mdCat">
+            ${['Exatas','Naval','Segurança','Contínuas'].map(c => `<option value="${c}" ${d?.category===c?'selected':''}>${c}</option>`).join('')}
+          </select>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button class="btn" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-primary" onclick="saveDisciplineModal('${escapeHtml(editCode || '')}')">Salvar</button>
+        </div>
+      `);
+    }
+
+    function saveDisciplineModal(editCode) {
+      const sem = getCurrentSem();
+      const code = document.getElementById('mdCode').value.trim().toUpperCase();
+      const name = document.getElementById('mdName').value.trim();
+      const professor = document.getElementById('mdProf').value.trim();
+      const hours = Number(document.getElementById('mdHours').value) || 40;
+      const category = document.getElementById('mdCat').value;
+      if (!code || !name) return;
+      if (editCode) {
+        const d = sem.disciplines.find(x => x.code === editCode);
+        if (d) { d.code = code; d.name = name; d.professor = professor; d.hours = hours; d.category = category; }
+      } else {
+        sem.disciplines.push({ code, name, professor, hours, category, topics: [] });
+        state.openDisciplines[code] = true;
+      }
+      saveState(true); closeModal(); renderArvore();
+    }
+
+    function deleteDiscipline(code) {
+      const sem = getCurrentSem();
+      sem.disciplines = sem.disciplines.filter(d => d.code !== code);
+      saveState(true); renderArvore();
+    }
+
+    function openTopicModal(discCode, topicId) {
+      const d = getDiscipline(state.currentSem, discCode);
+      const t = topicId ? d.topics.find(x => x.id === topicId) : null;
+      openModal(`
+        <div class="modal-head"><div class="modal-title">${t ? 'Editar Tópico' : 'Novo Tópico'}</div><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+        <div class="form-group"><label>Nome do Tópico</label><input class="input" id="mtTitle" value="${escapeHtml(t?.title || '')}" placeholder="Ex: Estabilidade Longitudinal" /></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button class="btn" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-primary" onclick="saveTopicModal('${escapeHtml(discCode)}','${topicId || ''}')">Salvar</button>
+        </div>
+      `);
+    }
+
+    function saveTopicModal(discCode, topicId) {
+      const d = getDiscipline(state.currentSem, discCode);
+      const title = document.getElementById('mtTitle').value.trim();
+      if (!d || !title) return;
+      if (topicId) {
+        const t = d.topics.find(x => x.id === topicId);
+        if (t) t.title = title;
+      } else {
+        d.topics.push({ id: 't_' + Date.now(), title, subtopics: [] });
+      }
+      saveState(true); closeModal(); rerenderDisciplineCard(discCode); renderSemHero();
+    }
+
+    function deleteTopic(discCode, topicId) {
+      const d = getDiscipline(state.currentSem, discCode);
+      if (!d) return;
+      d.topics = d.topics.filter(t => t.id !== topicId);
+      saveState(true); rerenderDisciplineCard(discCode); renderSemHero();
+    }
+
+    function openSubtopicModal(discCode, topicId, subId) {
+      const sub = subId ? findSubtopic(discCode, topicId, subId) : null;
+      const chipsText = sub ? sub.chips.map(c => c.text).join('\n') : '';
+      openModal(`
+        <div class="modal-head"><div class="modal-title">${sub ? 'Editar Subtópico' : 'Novo Subtópico'}</div><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+        <div class="form-group"><label>Título do Subtópico</label><input class="input" id="msTitle" value="${escapeHtml(sub?.title || '')}" placeholder="Ex: Regras de Simpson" /></div>
+        <div class="form-group"><label>Sub-subtópicos / Chips (1 por linha)</label><textarea class="textarea" id="msChips" placeholder="1ª Regra de Simpson&#10;2ª Regra de Simpson">${escapeHtml(chipsText)}</textarea></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button class="btn" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-primary" onclick="saveSubtopicModal('${escapeHtml(discCode)}','${topicId}','${subId || ''}')">Salvar</button>
+        </div>
+      `);
+    }
+
+    function saveSubtopicModal(discCode, topicId, subId) {
+      const d = getDiscipline(state.currentSem, discCode);
+      const t = d?.topics.find(x => x.id === topicId);
+      const title = document.getElementById('msTitle').value.trim();
+      const chipLines = document.getElementById('msChips').value.split('\n').map(x => x.trim()).filter(Boolean);
+      if (!t || !title) return;
+      if (subId) {
+        const sub = t.subtopics.find(s => s.id === subId);
+        if (sub) {
+          sub.title = title;
+          sub.chips = chipLines.map((txt, i) => {
+            const old = sub.chips.find(c => c.text === txt);
+            return { id: old ? old.id : sub.id + '_c' + Date.now() + i, text: txt, done: old ? old.done : false };
+          });
+        }
+      } else {
+        t.subtopics.push(buildSub('s_' + Date.now(), title, chipLines));
+      }
+      saveState(true); closeModal(); rerenderDisciplineCard(discCode); renderSemHero();
+    }
+
+    function deleteSubtopic(discCode, topicId, subId) {
+      const d = getDiscipline(state.currentSem, discCode);
+      const t = d?.topics.find(x => x.id === topicId);
+      if (!t) return;
+      t.subtopics = t.subtopics.filter(s => s.id !== subId);
+      saveState(true); rerenderDisciplineCard(discCode); renderSemHero();
+    }
+
+    function openChipsModal(discCode, topicId, subId) { openSubtopicModal(discCode, topicId, subId); }
+
+    function exportData() {
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">Exportar Backup (JSON)</div>
+          <button class="btn btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <div style="font-size:12.5px; color:#fef3c7; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.35); padding:10px 12px; border-radius:10px; line-height:1.45;">
+          <b>Aviso importante:</b> O arquivo JSON salva toda a sua grade, checks, notas, cronograma, links e anotações. Os <b>arquivos PDF</b> anexados ficam salvos localmente no navegador (IndexedDB) e <b>não vão dentro do JSON</b>.
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button class="btn" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-primary" onclick="confirmExportJson()">Baixar Backup JSON</button>
+        </div>
+      `);
+    }
+
+    function confirmExportJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'missao_efomm_backup.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      closeModal();
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = JSON.parse(reader.result);
+          saveState(true);
+          switchTab(state.activeTab || 'passadico');
+        } catch {}
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      state = getDefaultState();
+      saveState(true);
+      switchTab('passadico');
+    }
+
+    /* ============================================================
+       MODAL & BOOT
+       ============================================================ */
+    function openModal(html) {
+      document.getElementById('modalBox').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+    function closeModal() {
+      if (activePdfUrl) { URL.revokeObjectURL(activePdfUrl); activePdfUrl = null; }
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    window.addEventListener('resize', () => {
+      if (state.activeTab !== 'arvore') return;
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(updateOpenRails, 120);
+    });
+
+    renderNavs();
+    switchTab(state.activeTab || 'passadico');
+  </script>
+</body>
+</html>
